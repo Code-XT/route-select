@@ -1,0 +1,19 @@
+:root {
+  --night: #15112a;
+  --ink: #1d1838;
+  --plum: #2c2350;
+  --plum2: #3a2b5c;
+  --peach: #ffb59f;
+  --gold: #f3d38d;
+  --paper: #fbf3e6;
+  --mist: #c9c1e3;
+  --box: rgba(19, 15, 38, 0.86);
+  --line: rgba(243, 211, 141, 0.35);
+  --border-soft: #2f2756;
+  --border-mid: #3d3366;
+  --border-hard: #4a3f74;
+  --font-display: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+  --font-ui: 'Zen Maru Gothic', system-ui, sans-serif;
+  --radius: 12px;
+  --quick-h: 68px;
+}

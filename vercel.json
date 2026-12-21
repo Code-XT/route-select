@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/kana/:path*", "destination": "https://api.vndb.org/kana/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

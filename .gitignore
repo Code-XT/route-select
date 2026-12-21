@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+.vercel/
+# local design discussion, never committed
+docs/superpowers/
+.superpowers/
+
+# agent handoff notes
+PROGRESS.md
