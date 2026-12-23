@@ -1,0 +1,59 @@
+.root {
+  line-height: 1.75;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.root p {
+  margin: 0 0 0.8em;
+}
+
+.root blockquote {
+  margin: 0.8em 0;
+  padding: 0.4em 1em;
+  border-left: 3px solid var(--gold);
+  background: rgba(44, 35, 80, 0.5);
+  border-radius: 0 8px 8px 0;
+}
+
+.link,
+.root a {
+  color: var(--gold);
+  border-bottom: 1px dotted;
+}
+
+.link:hover,
+.root a:hover {
+  color: var(--peach);
+}
+
+.spoiler,
+.spoilerOpen {
+  display: inline;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 4px;
+  border: 0;
+}
+
+.spoiler {
+  background: #3a2b5c;
+  color: transparent;
+  letter-spacing: 0.05em;
+}
+
+.spoilerOpen {
+  background: rgba(243, 211, 141, 0.16);
+  color: var(--paper);
+}
+
+.code {
+  background: #120e26;
+  border: 1px solid var(--border-mid);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-size: 13px;
+  margin: 0.6em 0;
+}
