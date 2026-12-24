@@ -9,6 +9,7 @@ import { recordVisit } from '../history/history';
 import { useList } from '../list/useList';
 import { entityPath } from '../api/ids';
 import { useSession } from '../session/SessionProvider';
+import { Cover } from '../ui/Cover';
 import { Petals } from '../ui/Petals';
 import { Section } from '../ui/Section';
 import { Textbox } from '../ui/Textbox';
@@ -219,11 +220,7 @@ function ContinueArea() {
         const len = lengthLabel(entry.vn.length, entry.vn.length_minutes);
         return (
           <Link key={entry.id} className={styles.cont} to={to}>
-            <div className={`rs-thumb ${styles.contCover}`}>
-              {entry.vn.image?.url ? (
-                <img src={entry.vn.image.thumbnail ?? entry.vn.image.url} alt="" />
-              ) : null}
-            </div>
+            <Cover image={entry.vn.image} alt="" ratio="3/4" className={styles.contCover} />
             <div>
               <h5>{entry.vn.title}</h5>
               <p>

@@ -11,13 +11,14 @@ import { SessionProvider } from './session/SessionProvider';
 import { AppShell } from './layout/AppShell';
 import { Placeholder } from './pages/Placeholder';
 import { Home } from './pages/Home';
+import { Search } from './pages/Search';
 
 export const routes: RouteObject[] = [
   {
     element: <AppShell />,
     children: [
       { path: '/', element: <Home /> },
-      { path: '/search', element: <Placeholder title="Search" /> },
+      { path: '/search', element: <Search /> },
       { path: '/v/:n', element: <Placeholder title="Visual novel" /> },
       { path: '/c/:n', element: <Placeholder title="Character" /> },
       { path: '/s/:n', element: <Placeholder title="Staff" /> },
