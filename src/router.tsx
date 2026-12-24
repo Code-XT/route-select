@@ -12,6 +12,7 @@ import { AppShell } from './layout/AppShell';
 import { Placeholder } from './pages/Placeholder';
 import { Home } from './pages/Home';
 import { Search } from './pages/Search';
+import { Vn } from './pages/Vn';
 
 export const routes: RouteObject[] = [
   {
@@ -19,7 +20,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/', element: <Home /> },
       { path: '/search', element: <Search /> },
-      { path: '/v/:n', element: <Placeholder title="Visual novel" /> },
+      { path: '/v/:n', element: <Vn /> },
       { path: '/c/:n', element: <Placeholder title="Character" /> },
       { path: '/s/:n', element: <Placeholder title="Staff" /> },
       { path: '/p/:n', element: <Placeholder title="Producer" /> },

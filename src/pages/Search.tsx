@@ -15,6 +15,7 @@ import type {
   Vn,
 } from '../api/types';
 import { lengthLabel, ratingText, yearOf } from '../content/format';
+import { platformFlag } from '../content/labels';
 import { recordVisit } from '../history/history';
 import { useList } from '../list/useList';
 import { useSession } from '../session/SessionProvider';
@@ -82,30 +83,6 @@ const LENGTHS: { value: number; label: string }[] = [
 
 const LANGUAGES = ['en', 'ja', 'zh', 'ko', 'ru', 'es'];
 const PLATFORMS = ['win', 'lin', 'mac', 'swi', 'ps4', 'psv', 'and', 'web'];
-
-const PLATFORM_FLAGS: Record<string, string> = {
-  win: 'WIN',
-  lin: 'LIN',
-  mac: 'MAC',
-  swi: 'NSW',
-  ps2: 'PS2',
-  ps3: 'PS3',
-  ps4: 'PS4',
-  ps5: 'PS5',
-  psp: 'PSP',
-  psv: 'VITA',
-  xbo: 'XBO',
-  xbs: 'XBS',
-  and: 'AND',
-  ios: 'IOS',
-  web: 'WEB',
-  dos: 'DOS',
-  oth: 'OTH',
-};
-
-function platformFlag(code: string): string {
-  return PLATFORM_FLAGS[code] ?? code.toUpperCase();
-}
 
 function compactCount(n: number): string {
   if (n < 1000) return String(n);

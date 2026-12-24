@@ -21,13 +21,13 @@ export function Chip({ href, spoiler, score, children, title, className }: ChipP
   );
   if (href) {
     return (
-      <Link className={cls} to={href} title={title}>
+      <Link className={cls} to={href} title={title} data-spoiler={spoiler ? 'true' : undefined}>
         {content}
       </Link>
     );
   }
   return (
-    <span className={cls} title={title}>
+    <span className={cls} title={title} data-spoiler={spoiler ? 'true' : undefined}>
       {content}
     </span>
   );
