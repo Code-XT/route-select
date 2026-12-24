@@ -1,0 +1,31 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { HISTORY_KEY, getHistory, recordVisit } from '../../src/history/history';
+
+describe('history', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('caps at 100 newest first', () => {
+    for (let i = 0; i < 150; i++) {
+      recordVisit({ path: `/v/${i}`, title: `VN ${i}`, kind: 'vn' });
+    }
+    const h = getHistory();
+    expect(h).toHaveLength(100);
+    expect(h[0].path).toBe('/v/149');
+  });
+
+  it('dedupes consecutive identical paths', () => {
+    recordVisit({ path: '/v/1', title: 'A', kind: 'vn' });
+    recordVisit({ path: '/v/1', title: 'A', kind: 'vn' });
+    expect(getHistory()).toHaveLength(1);
+    recordVisit({ path: '/v/2', title: 'B', kind: 'vn' });
+    recordVisit({ path: '/v/1', title: 'A', kind: 'vn' });
+    expect(getHistory().map((h) => h.path)).toEqual(['/v/1', '/v/2', '/v/1']);
+  });
+
+  it('survives malformed storage', () => {
+    localStorage.setItem(HISTORY_KEY, 'nope');
+    expect(getHistory()).toEqual([]);
+  });
+});

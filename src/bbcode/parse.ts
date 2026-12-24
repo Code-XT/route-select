@@ -49,7 +49,7 @@ function pushText(out: BbNode[], text: string): void {
 }
 
 const BARE_LINK_RE =
-  /(https?:\/\/[^\s\[\]<>]+)|((?<![A-Za-z0-9_])[vrcspgiu]\d+(?:\.\d+)?(?![A-Za-z0-9_]))/g;
+  /(https?:\/\/[^\s<>]+)|((?<![A-Za-z0-9_])[vrcspgiu]\d+(?:\.\d+)?(?![A-Za-z0-9_]))/g;
 
 function parseInlineText(out: BbNode[], text: string): void {
   const parts = text.split('\n');

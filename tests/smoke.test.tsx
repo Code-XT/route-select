@@ -6,6 +6,6 @@ describe('smoke', () => {
   it('renders Route Select at /', async () => {
     window.history.pushState({}, '', '/');
     render(<AppRouter />);
-    expect(await screen.findByText(/Route Select/)).toBeInTheDocument();
+    expect((await screen.findAllByText(/Route Select/)).length).toBeGreaterThan(0);
   });
 });

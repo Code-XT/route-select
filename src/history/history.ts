@@ -1,0 +1,47 @@
+export interface Visit {
+  path: string;
+  title: string;
+  kind: string;
+  at: number;
+}
+
+export const HISTORY_KEY = 'rs-history-v1';
+const MAX = 100;
+
+export function getHistory(): Visit[] {
+  try {
+    if (typeof window === 'undefined') return [];
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (v): v is Visit =>
+        Boolean(v) &&
+        typeof v === 'object' &&
+        typeof (v as Visit).path === 'string' &&
+        typeof (v as Visit).title === 'string',
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function recordVisit(visit: { path: string; title: string; kind: string }): Visit[] {
+  const existing = getHistory();
+  const at = Date.now();
+  let next: Visit[];
+  if (existing.length > 0 && existing[0].path === visit.path) {
+    // Consecutive identical paths collapse into one, keeping newest-first order.
+    next = [{ ...existing[0], title: visit.title, kind: visit.kind, at }, ...existing.slice(1)];
+  } else {
+    next = [{ ...visit, at }, ...existing];
+  }
+  next = next.slice(0, MAX);
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+  return next;
+}
