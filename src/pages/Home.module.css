@@ -1,0 +1,273 @@
+.page {
+  padding-bottom: 40px;
+}
+
+.hero {
+  position: relative;
+  height: 440px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #1b1640 0%, #4a3470 38%, #a8607e 68%, #f2a68a 90%, #ffd2a8);
+}
+
+.sky::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38%;
+  background: #15112a;
+  clip-path: polygon(
+    0 40%, 6% 40%, 6% 18%, 12% 18%, 12% 50%, 20% 50%, 20% 8%, 27% 8%, 27% 45%,
+    35% 45%, 35% 25%, 41% 25%, 41% 55%, 52% 55%, 52% 14%, 58% 14%, 58% 48%,
+    66% 48%, 66% 30%, 73% 30%, 73% 52%, 82% 52%, 82% 20%, 88% 20%, 88% 44%,
+    100% 44%, 100% 100%, 0 100%
+  );
+}
+
+.logo {
+  position: absolute;
+  left: 60px;
+  top: 56px;
+  z-index: 2;
+}
+
+.jp {
+  font-family: var(--font-display);
+  color: var(--gold);
+  letter-spacing: 0.5em;
+  font-size: 14px;
+}
+
+.logo h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 78px;
+  line-height: 0.95;
+  text-shadow: 0 4px 30px rgba(255, 160, 140, 0.45);
+}
+
+.logo h1 em {
+  font-style: normal;
+  color: var(--peach);
+}
+
+.menu {
+  position: absolute;
+  right: 60px;
+  top: 56px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 2;
+}
+
+.menu a {
+  font-family: var(--font-display);
+  font-size: 25px;
+  line-height: 1.15;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.menu a small {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--mist);
+  margin-top: 1px;
+}
+
+.menu a:hover {
+  color: var(--gold);
+  transform: translateX(-6px);
+}
+
+.search {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  bottom: 26px;
+  z-index: 3;
+}
+
+.searchInputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--paper);
+  font: inherit;
+  font-size: 20px;
+}
+
+.search input::placeholder {
+  color: #a79fc8;
+}
+
+.hint {
+  font-size: 11.5px;
+  color: var(--mist);
+  margin-top: 8px;
+  letter-spacing: 0.04em;
+}
+
+.hint kbd {
+  border: 1px solid var(--border-hard);
+  border-radius: 4px;
+  padding: 0 5px;
+  font-family: inherit;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 26px;
+  align-items: start;
+}
+
+.continue {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cont {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: rgba(19, 15, 38, 0.6);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px;
+  transition: border-color 0.15s;
+}
+
+.cont:hover {
+  border-color: var(--peach);
+}
+
+.contCover {
+  width: 46px;
+  height: 60px;
+  flex: none;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.cont h5 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cont p {
+  font-size: 11.5px;
+  color: var(--mist);
+  margin-top: 2px;
+}
+
+.connectBox {
+  margin-top: 6px;
+}
+
+.connectBox p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.quoteCard {
+  background: linear-gradient(135deg, #2c2350, #3b2a5e);
+  border-radius: 14px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.6;
+  min-height: 150px;
+}
+
+.quoteText {
+  margin: 0;
+}
+
+.quoteCard small {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--mist);
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.another {
+  background: none;
+  border: 0;
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 2px;
+  border-bottom: 1px dotted;
+}
+
+.another:hover {
+  color: var(--peach);
+}
+
+.another:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    height: 520px;
+  }
+  .logo {
+    left: 20px;
+    top: 26px;
+  }
+  .logo h1 {
+    font-size: 50px;
+  }
+  .menu {
+    right: 20px;
+    top: 26px;
+  }
+  .menu a {
+    font-size: 18px;
+  }
+  .menu a small {
+    display: none;
+  }
+  .search {
+    left: 16px;
+    right: 16px;
+    bottom: 18px;
+  }
+  .search input {
+    font-size: 16px;
+  }
+  .hint {
+    display: none;
+  }
+}

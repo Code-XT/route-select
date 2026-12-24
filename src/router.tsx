@@ -10,12 +10,13 @@ import { PERSIST_MAX_AGE, persister, queryClient } from './queryClient';
 import { SessionProvider } from './session/SessionProvider';
 import { AppShell } from './layout/AppShell';
 import { Placeholder } from './pages/Placeholder';
+import { Home } from './pages/Home';
 
 export const routes: RouteObject[] = [
   {
     element: <AppShell />,
     children: [
-      { path: '/', element: <Placeholder title="Home" /> },
+      { path: '/', element: <Home /> },
       { path: '/search', element: <Placeholder title="Search" /> },
       { path: '/v/:n', element: <Placeholder title="Visual novel" /> },
       { path: '/c/:n', element: <Placeholder title="Character" /> },
