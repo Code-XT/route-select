@@ -21,6 +21,7 @@ import { Trait } from './pages/Trait';
 import { Release } from './pages/Release';
 import { List } from './pages/List';
 import { Config } from './pages/Config';
+import { Discover } from './pages/Discover';
 import { ListEditProvider } from './pages/list/EditEntryProvider';
 
 export const routes: RouteObject[] = [
@@ -38,7 +39,7 @@ export const routes: RouteObject[] = [
       { path: '/r/:n', element: <Release /> },
       { path: '/list', element: <List /> },
       { path: '/list/:label', element: <List /> },
-      { path: '/discover', element: <Placeholder title="Discover" /> },
+      { path: '/discover', element: <Discover /> },
       { path: '/discover/route', element: <Placeholder title="New Game" /> },
       { path: '/discover/free', element: <Placeholder title="Free Time" /> },
       { path: '/config', element: <Config /> },
