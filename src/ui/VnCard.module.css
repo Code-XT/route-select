@@ -47,3 +47,34 @@
   color: var(--mist);
   margin-top: 3px;
 }
+
+.wrap {
+  position: relative;
+}
+
+.edit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--peach);
+  background: rgba(21, 17, 42, 0.85);
+  color: var(--peach);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.edit:hover,
+.edit:focus-visible {
+  background: var(--peach);
+  color: var(--night);
+  outline: none;
+}

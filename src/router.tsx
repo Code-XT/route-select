@@ -19,6 +19,8 @@ import { Producer } from './pages/Producer';
 import { Tag } from './pages/Tag';
 import { Trait } from './pages/Trait';
 import { Release } from './pages/Release';
+import { List } from './pages/List';
+import { ListEditProvider } from './pages/list/EditEntryProvider';
 
 export const routes: RouteObject[] = [
   {
@@ -33,8 +35,8 @@ export const routes: RouteObject[] = [
       { path: '/g/:n', element: <Tag /> },
       { path: '/i/:n', element: <Trait /> },
       { path: '/r/:n', element: <Release /> },
-      { path: '/list', element: <Placeholder title="My List" /> },
-      { path: '/list/:label', element: <Placeholder title="My List" /> },
+      { path: '/list', element: <List /> },
+      { path: '/list/:label', element: <List /> },
       { path: '/discover', element: <Placeholder title="Discover" /> },
       { path: '/discover/route', element: <Placeholder title="New Game" /> },
       { path: '/discover/free', element: <Placeholder title="Free Time" /> },
@@ -46,13 +48,22 @@ export const routes: RouteObject[] = [
 
 const browserRouter = createBrowserRouter(routes);
 
-export function AppProviders({ children }: { children: ReactNode }) {
-  const content = (
-    <QueryClientProvider client={queryClient}>
-      <SessionProvider>{children}</SessionProvider>
-    </QueryClientProvider>
+function Providers({ children }: { children: ReactNode }) {
+  return (
+    <SessionProvider>
+      <ListEditProvider>{children}</ListEditProvider>
+    </SessionProvider>
   );
-  if (!persister) return content;
+}
+
+export function AppProviders({ children }: { children: ReactNode }) {
+  if (!persister) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <Providers>{children}</Providers>
+      </QueryClientProvider>
+    );
+  }
   return (
     <PersistQueryClientProvider
       client={queryClient}
@@ -64,7 +75,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         },
       }}
     >
-      <SessionProvider>{children}</SessionProvider>
+      <Providers>{children}</Providers>
     </PersistQueryClientProvider>
   );
 }

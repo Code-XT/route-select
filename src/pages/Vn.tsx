@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getVn, qk } from '../api/queries';
+import { useListEdit } from '../list/editContext';
 import { useList } from '../list/useList';
 import { useSession } from '../session/SessionProvider';
 import { recordVisit } from '../history/history';
-import { Dialog } from '../ui/Dialog';
 import { Textbox } from '../ui/Textbox';
 import { CharacterSelect } from './vn/CharacterSelect';
 import { Gallery } from './vn/Gallery';
@@ -22,7 +22,7 @@ export function Vn() {
   const params = useParams<{ n: string }>();
   const n = params.n ?? '';
   const id = `v${n}`;
-  const [editOpen, setEditOpen] = useState(false);
+  const { openEdit } = useListEdit();
 
   const session = useSession();
   const list = useList();
@@ -79,7 +79,7 @@ export function Vn() {
         canWrite={session.canWrite}
         hasGallery={screenshots.length > 0}
         hasRelations={relations.length > 0}
-        onEdit={() => setEditOpen(true)}
+        onEdit={() => openEdit({ id: vn.id, title: vn.title })}
       />
 
       <div className="wrap">
@@ -93,22 +93,6 @@ export function Vn() {
         <Quotes vnId={vn.id} />
       </div>
 
-      <Dialog
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
-        nameplate="List editor"
-        title={vn.title}
-        footer={
-          <button type="button" className="btn small" onClick={() => setEditOpen(false)}>
-            Close
-          </button>
-        }
-      >
-        <p>
-          Editing your list entry from here is still being written. For now, adjust this one on
-          VNDB directly.
-        </p>
-      </Dialog>
     </article>
   );
 }
