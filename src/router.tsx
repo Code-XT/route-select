@@ -13,6 +13,12 @@ import { Placeholder } from './pages/Placeholder';
 import { Home } from './pages/Home';
 import { Search } from './pages/Search';
 import { Vn } from './pages/Vn';
+import { Character } from './pages/Character';
+import { Staff } from './pages/Staff';
+import { Producer } from './pages/Producer';
+import { Tag } from './pages/Tag';
+import { Trait } from './pages/Trait';
+import { Release } from './pages/Release';
 
 export const routes: RouteObject[] = [
   {
@@ -21,12 +27,12 @@ export const routes: RouteObject[] = [
       { path: '/', element: <Home /> },
       { path: '/search', element: <Search /> },
       { path: '/v/:n', element: <Vn /> },
-      { path: '/c/:n', element: <Placeholder title="Character" /> },
-      { path: '/s/:n', element: <Placeholder title="Staff" /> },
-      { path: '/p/:n', element: <Placeholder title="Producer" /> },
-      { path: '/g/:n', element: <Placeholder title="Tag" /> },
-      { path: '/i/:n', element: <Placeholder title="Trait" /> },
-      { path: '/r/:n', element: <Placeholder title="Release" /> },
+      { path: '/c/:n', element: <Character /> },
+      { path: '/s/:n', element: <Staff /> },
+      { path: '/p/:n', element: <Producer /> },
+      { path: '/g/:n', element: <Tag /> },
+      { path: '/i/:n', element: <Trait /> },
+      { path: '/r/:n', element: <Release /> },
       { path: '/list', element: <Placeholder title="My List" /> },
       { path: '/list/:label', element: <Placeholder title="My List" /> },
       { path: '/discover', element: <Placeholder title="Discover" /> },

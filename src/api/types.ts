@@ -171,7 +171,7 @@ export interface CharacterVn {
   id: string;
   title?: string;
   role?: string;
-  spoiler?: number;
+  spoiler: number;
   notes?: string | null;
 }
 

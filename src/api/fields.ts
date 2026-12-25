@@ -20,7 +20,7 @@ export const VN_PAGE = [
   'description,length,length_minutes,length_votes,rating,average,votecount,popularity,released,languages,platforms',
 ].join(',');
 
-export const CHAR_CARD = `id,name,original,image{${IMG}},vns{id,role,spoiler}`;
+export const CHAR_CARD = `id,name,original,image{${IMG}},vns{id,title,role,spoiler}`;
 
 export const CHAR_PAGE = [
   'id,name,original,aliases,description',
