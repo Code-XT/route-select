@@ -23,6 +23,7 @@ import { List } from './pages/List';
 import { Config } from './pages/Config';
 import { Discover } from './pages/Discover';
 import { Route } from './pages/Route';
+import { FreeTime } from './pages/FreeTime';
 import { ListEditProvider } from './pages/list/EditEntryProvider';
 
 export const routes: RouteObject[] = [
@@ -42,7 +43,7 @@ export const routes: RouteObject[] = [
       { path: '/list/:label', element: <List /> },
       { path: '/discover', element: <Discover /> },
       { path: '/discover/route', element: <Route /> },
-      { path: '/discover/free', element: <Placeholder title="Free Time" /> },
+      { path: '/discover/free', element: <FreeTime /> },
       { path: '/config', element: <Config /> },
       { path: '*', element: <Placeholder title="Not found" /> },
     ],

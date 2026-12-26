@@ -1,0 +1,656 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { entityPath } from '../api/ids';
+import { CHAR_CARD, VN_CARD } from '../api/fields';
+import {
+  getCharacter,
+  getCharacterVoiceActors,
+  getProducer,
+  getStaff,
+  getTag,
+  getTrait,
+  getVn,
+  getVnCharacters,
+  query,
+} from '../api/queries';
+import type { Character, Producer, Quote, Staff, Tag, Trait, Vn } from '../api/types';
+import { BBCode } from '../bbcode/Render';
+import { lengthLabel, monthDay, ratingText, yearOf } from '../content/format';
+import { hopsFor, type Hop, type Node, type NodeKind } from '../discover/hops';
+import { randomQuote, randomVn } from '../discover/random';
+import { saveRun, startRun, visit, type Run } from '../discover/runs';
+import { getSettings } from '../settings/settings';
+import { useList } from '../list/useList';
+import { Chip } from '../ui/Chip';
+import { Cover } from '../ui/Cover';
+import { Textbox } from '../ui/Textbox';
+import { Flowchart } from './free/Flowchart';
+import { EndingScreen } from './route/EndingScreen';
+import styles from './FreeTime.module.css';
+
+function kindFromId(id: string): NodeKind {
+  switch (id[0]) {
+    case 'c':
+      return 'c';
+    case 's':
+      return 's';
+    case 'p':
+      return 'p';
+    case 'g':
+      return 'g';
+    case 'i':
+      return 'i';
+    case 'q':
+      return 'quote';
+    case 'v':
+    default:
+      return 'v';
+  }
+}
+
+function quoteNodeId(id: string): string {
+  return id.startsWith('q') ? id : `q${id}`;
+}
+
+function entityOf<T>(data: unknown, key: string): T | null {
+  if (!data || typeof data !== 'object') return null;
+  const rec = data as Record<string, unknown>;
+  const inner = rec[key];
+  if (inner && typeof inner === 'object') return inner as T;
+  return data as T;
+}
+
+function stringField(obj: unknown, key: string): string | null {
+  if (!obj || typeof obj !== 'object') return null;
+  const value = (obj as Record<string, unknown>)[key];
+  return typeof value === 'string' && value ? value : null;
+}
+
+async function loadNodeData(node: Node): Promise<unknown> {
+  const level = getSettings().spoilerLevel;
+  switch (node.kind) {
+    case 'v': {
+      const [vn, chars] = await Promise.all([getVn(node.id), getVnCharacters(node.id)]);
+      return { vn, characters: chars.results };
+    }
+    case 'c': {
+      const [character, va] = await Promise.all([
+        getCharacter(node.id),
+        getCharacterVoiceActors(node.id),
+      ]);
+      return { character, voiceActors: va.results };
+    }
+    case 's': {
+      const [staff, vns] = await Promise.all([
+        getStaff(node.id),
+        query<Vn>('vn', {
+          filters: ['staff', '=', ['id', '=', node.id]],
+          fields: VN_CARD,
+          results: 2,
+          sort: 'rating',
+          reverse: true,
+        }),
+      ]);
+      return { staff, vns: vns.results };
+    }
+    case 'p': {
+      const [producer, vns] = await Promise.all([
+        getProducer(node.id),
+        query<Vn>('vn', {
+          filters: ['developer', '=', ['id', '=', node.id]],
+          fields: VN_CARD,
+          results: 2,
+          sort: 'rating',
+          reverse: true,
+        }),
+      ]);
+      return { producer, vns: vns.results };
+    }
+    case 'g': {
+      const [tag, vns] = await Promise.all([
+        getTag(node.id),
+        query<Vn>('vn', {
+          filters: ['tag', '=', [node.id, level, 0]],
+          fields: VN_CARD,
+          results: 2,
+          sort: 'rating',
+          reverse: true,
+        }),
+      ]);
+      return { tag, vns: vns.results };
+    }
+    case 'i': {
+      const [trait, chars] = await Promise.all([
+        getTrait(node.id),
+        query<Character>('character', {
+          filters: ['trait', '=', [node.id, level]],
+          fields: CHAR_CARD,
+          results: 2,
+          sort: 'name',
+        }),
+      ]);
+      return { trait, characters: chars.results };
+    }
+    case 'quote': {
+      const res = await query<Quote>('quote', {
+        filters: ['id', '=', node.id],
+        fields: 'id,quote,vn{id,title},character{id,name}',
+        results: 1,
+      });
+      return res.results[0] ?? null;
+    }
+    default:
+      return null;
+  }
+}
+
+function labelFor(kind: NodeKind, data: unknown): string | null {
+  if (!data || typeof data !== 'object') return null;
+  const rec = data as Record<string, unknown>;
+  switch (kind) {
+    case 'v':
+      return stringField(rec.vn, 'title') ?? stringField(data, 'title');
+    case 'c':
+      return stringField(rec.character, 'name') ?? stringField(data, 'name');
+    case 's':
+      return stringField(rec.staff, 'name') ?? stringField(data, 'name');
+    case 'p':
+      return stringField(rec.producer, 'name') ?? stringField(data, 'name');
+    case 'g':
+      return stringField(rec.tag, 'name') ?? stringField(data, 'name');
+    case 'i':
+      return stringField(rec.trait, 'name') ?? stringField(data, 'name');
+    case 'quote':
+      return stringField(rec.quote, 'quote') ?? stringField(rec, 'quote') ?? stringField(data, 'quote');
+    default:
+      return null;
+  }
+}
+
+function extractVn(data: unknown): Vn | null {
+  if (!data || typeof data !== 'object') return null;
+  const rec = data as Record<string, unknown>;
+  if (rec.vn && typeof rec.vn === 'object') return rec.vn as Vn;
+  if (typeof rec.id === 'string' && typeof rec.title === 'string') return data as Vn;
+  return null;
+}
+
+function SceneSummary({ kind, data }: { kind: NodeKind; data: unknown }) {
+  if (!data) return null;
+
+  switch (kind) {
+    case 'v': {
+      const vn = entityOf<Vn>(data, 'vn');
+      if (!vn) return null;
+      return (
+        <div className={styles.summary}>
+          <Cover image={vn.image} alt={vn.title} ratio="3/4" className={styles.cover} />
+          <div className={styles.summaryBody}>
+            <div className={styles.kind}>VISUAL NOVEL</div>
+            <h2 className={styles.name}>
+              <Link to={`/v/${vn.id.replace(/^v/, '')}`}>{vn.title}</Link>
+            </h2>
+            {vn.alttitle && <div className={styles.alt}>{vn.alttitle}</div>}
+            <div className={styles.chips}>
+              <Chip>★ {ratingText(vn.rating)}</Chip>
+              {lengthLabel(vn.length, vn.length_minutes) && (
+                <Chip>{lengthLabel(vn.length, vn.length_minutes)}</Chip>
+              )}
+              {yearOf(vn.released) && <Chip>{yearOf(vn.released)}</Chip>}
+              {(vn.developers ?? []).map((dev) => (
+                <Chip key={dev.id} href={`/p/${dev.id.replace(/^p/, '')}`}>
+                  {dev.name}
+                </Chip>
+              ))}
+            </div>
+            {(vn.tags ?? []).length > 0 && (
+              <div className={styles.chips}>
+                {(vn.tags ?? []).slice(0, 5).map((tag) => (
+                  <Chip key={tag.id} href={entityPath(tag.id) ?? `/g/${tag.id.replace(/^g/, '')}`}>
+                    {tag.name}
+                  </Chip>
+                ))}
+              </div>
+            )}
+            {vn.description && (
+              <div className={styles.summaryText}>
+                <BBCode source={vn.description} />
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    case 'quote': {
+      const quote = entityOf<Quote>(data, 'quote');
+      if (!quote) return null;
+      const vnPath = quote.vn ? entityPath(quote.vn.id) : null;
+      return (
+        <div>
+          <div className={styles.kind}>QUOTE</div>
+          <div className={styles.quoteBox}>
+            <Textbox name={quote.character?.name ?? 'Someone'} caret>
+              <p className={styles.quoteLine}>&ldquo;{quote.quote}&rdquo;</p>
+            </Textbox>
+          </div>
+          <div className={styles.chips} style={{ marginTop: 12 }}>
+            {quote.vn && (
+              <Chip href={vnPath ?? `/v/${quote.vn.id.replace(/^v/, '')}`}>{quote.vn.title}</Chip>
+            )}
+            {quote.character && (
+              <Chip href={entityPath(quote.character.id) ?? `/c/${quote.character.id.replace(/^c/, '')}`}>
+                {quote.character.name}
+              </Chip>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    case 'c': {
+      const character = entityOf<Character>(data, 'character');
+      if (!character) return null;
+      const birthday = character.birthday
+        ? monthDay(character.birthday[0], character.birthday[1])
+        : '';
+      return (
+        <div className={styles.summary}>
+          <Cover
+            image={character.image}
+            alt={character.name}
+            ratio="3/4"
+            className={styles.cover}
+          />
+          <div className={styles.summaryBody}>
+            <div className={styles.kind}>CHARACTER</div>
+            <h2 className={styles.name}>
+              <Link to={`/c/${character.id.replace(/^c/, '')}`}>{character.name}</Link>
+            </h2>
+            {character.original && <div className={styles.alt}>{character.original}</div>}
+            <div className={styles.chips}>
+              {birthday && <Chip>Birthday {birthday}</Chip>}
+              {character.blood_type && <Chip>Blood {character.blood_type.toUpperCase()}</Chip>}
+              {(character.traits ?? []).slice(0, 4).map((trait) => (
+                <Chip key={trait.id}>{trait.name}</Chip>
+              ))}
+            </div>
+            {character.description && (
+              <div className={styles.summaryText}>
+                <BBCode source={character.description} />
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    case 's': {
+      const staff = entityOf<Staff>(data, 'staff');
+      if (!staff) return null;
+      return (
+        <div>
+          <div className={styles.kind}>STAFF</div>
+          <h2 className={styles.name}>
+            <Link to={`/s/${staff.id.replace(/^s/, '')}`}>{staff.name}</Link>
+          </h2>
+          {staff.original && <div className={styles.alt}>{staff.original}</div>}
+          <div className={styles.chips}>
+            {staff.lang && <Chip>{staff.lang}</Chip>}
+            {staff.gender && <Chip>{staff.gender}</Chip>}
+          </div>
+          {staff.description && (
+            <div className={styles.summaryText}>
+              <BBCode source={staff.description} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    case 'p': {
+      const producer = entityOf<Producer>(data, 'producer');
+      if (!producer) return null;
+      return (
+        <div>
+          <div className={styles.kind}>PRODUCER</div>
+          <h2 className={styles.name}>
+            <Link to={`/p/${producer.id.replace(/^p/, '')}`}>{producer.name}</Link>
+          </h2>
+          {producer.original && <div className={styles.alt}>{producer.original}</div>}
+          <div className={styles.chips}>
+            {producer.type && <Chip>{producer.type}</Chip>}
+            {producer.lang && <Chip>{producer.lang}</Chip>}
+          </div>
+          {producer.description && (
+            <div className={styles.summaryText}>
+              <BBCode source={producer.description} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    case 'g': {
+      const tag = entityOf<Tag>(data, 'tag');
+      if (!tag) return null;
+      return (
+        <div>
+          <div className={styles.kind}>TAG</div>
+          <h2 className={styles.name}>
+            <Link to={`/g/${tag.id.replace(/^g/, '')}`}>{tag.name}</Link>
+          </h2>
+          <div className={styles.chips}>
+            {tag.category && <Chip>{tag.category}</Chip>}
+            {typeof tag.vn_count === 'number' && <Chip>{tag.vn_count} VNs</Chip>}
+          </div>
+          {tag.description && (
+            <div className={styles.summaryText}>
+              <BBCode source={tag.description} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    case 'i': {
+      const trait = entityOf<Trait>(data, 'trait');
+      if (!trait) return null;
+      return (
+        <div>
+          <div className={styles.kind}>TRAIT</div>
+          <h2 className={styles.name}>
+            <Link to={`/i/${trait.id.replace(/^i/, '')}`}>{trait.name}</Link>
+          </h2>
+          <div className={styles.chips}>
+            {trait.group_name && <Chip>{trait.group_name}</Chip>}
+            {typeof trait.char_count === 'number' && <Chip>{trait.char_count} characters</Chip>}
+          </div>
+          {trait.description && (
+            <div className={styles.summaryText}>
+              <BBCode source={trait.description} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    default:
+      return null;
+  }
+}
+
+export function FreeTime() {
+  const [searchParams] = useSearchParams();
+  const from = searchParams.get('from');
+  const list = useList();
+
+  const [run, setRun] = useState<Run | null>(null);
+  const [seedData, setSeedData] = useState<Record<string, unknown>>({});
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
+  const [rolling, setRolling] = useState(false);
+  const [rollError, setRollError] = useState<string | null>(null);
+  const [lockedVn, setLockedVn] = useState<Vn | null>(null);
+  const startedRef = useRef<string | null>(null);
+
+  const startRandom = useCallback(async () => {
+    setStarting(true);
+    setStartError(null);
+    try {
+      const quote = await randomQuote();
+      if (!quote) {
+        setStartError('The quote deck came up empty. Try again in a moment.');
+        return;
+      }
+      const id = quoteNodeId(quote.id);
+      const node: Node = { id, kind: 'quote', label: quote.quote };
+      const next = startRun(node);
+      setSeedData({ [id]: quote });
+      saveRun(next);
+      setLockedVn(null);
+      setRun(next);
+    } catch {
+      setStartError("Yuzu couldn't reach the quote deck. Check your connection and try again.");
+    } finally {
+      setStarting(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (from) {
+      const token = `from:${from}`;
+      if (startedRef.current === token) return;
+      startedRef.current = token;
+      const node: Node = { id: from, kind: kindFromId(from), label: from };
+      const next = startRun(node);
+      saveRun(next);
+      setSeedData({});
+      setLockedVn(null);
+      setRollError(null);
+      setRun(next);
+      return;
+    }
+    if (startedRef.current || run) return;
+    startedRef.current = 'random';
+    void startRandom();
+  }, [from, run, startRandom]);
+
+  const current = run ? (run.nodes[run.current] ?? null) : null;
+  const seed = current ? seedData[current.id] : undefined;
+
+  const nodeQuery = useQuery({
+    queryKey: ['free-node', current?.kind, current?.id],
+    queryFn: () => loadNodeData(current as Node),
+    enabled: Boolean(current) && seed === undefined,
+    staleTime: 10 * 60 * 1000,
+    retry: 1,
+  });
+
+  const nodeData = seed !== undefined ? seed : (nodeQuery.data ?? null);
+
+  useEffect(() => {
+    if (!current || !nodeData) return;
+    const label = labelFor(current.kind, nodeData);
+    if (!label || label === current.label) return;
+    setRun((prev) => {
+      if (!prev) return prev;
+      const nodes = prev.nodes.map((n, i) => (i === prev.current ? { ...n, label } : n));
+      return { ...prev, nodes };
+    });
+  }, [current, nodeData]);
+
+  const hops = useMemo<Hop[]>(
+    () => (current && nodeData ? hopsFor(current, nodeData) : []),
+    [current, nodeData],
+  );
+
+  async function rollRandom() {
+    if (!run || rolling) return;
+    setRolling(true);
+    setRollError(null);
+    try {
+      const vn = await randomVn();
+      if (!vn) {
+        setRollError(
+          'Yuzu: "Three tries and only gaps. The dice are being dramatic — try again."',
+        );
+        return;
+      }
+      const target: Node = { id: vn.id, kind: 'v', label: vn.title };
+      const next = visit(run, target, run.current);
+      saveRun(next);
+      setRun(next);
+    } catch {
+      setRollError('Yuzu: "That random thread snapped. Check your connection and try again."');
+    } finally {
+      setRolling(false);
+    }
+  }
+
+  function handleHop(hop: Hop) {
+    if (!run || !current) return;
+    if (hop.target === 'random') {
+      void rollRandom();
+      return;
+    }
+    if (hop.kicker === 'VN ★' || hop.target.id === current.id) {
+      const vn = extractVn(nodeData);
+      if (vn) setLockedVn(vn);
+      return;
+    }
+    const next = visit(run, hop.target, run.current);
+    saveRun(next);
+    setRun(next);
+    setRollError(null);
+  }
+
+  function handleSelectNode(index: number) {
+    if (!run) return;
+    const next = { ...run, current: index };
+    saveRun(next);
+    setRun(next);
+    setRollError(null);
+  }
+
+  if (lockedVn) {
+    return (
+      <div className={`wrap ${styles.page}`}>
+        <EndingScreen vn={lockedVn} byVn={list.byVn} via="free" />
+      </div>
+    );
+  }
+
+  if (!run) {
+    return (
+      <div className={`wrap ${styles.page}`}>
+        <div className={styles.head}>
+          <div>
+            <small>FREE TIME</small>
+            <h1>Wander</h1>
+          </div>
+          <Link to="/discover" className={styles.back}>
+            ← Discover
+          </Link>
+        </div>
+        <div className={styles.loading}>
+          {startError ? (
+            <div className="error-box" role="alert">
+              <p>{startError}</p>
+              <button
+                type="button"
+                className="btn main"
+                onClick={() => {
+                  startedRef.current = 'random';
+                  void startRandom();
+                }}
+              >
+                Try again
+              </button>
+            </div>
+          ) : (
+            <Textbox name="Yuzu" caret>
+              <p>{starting ? 'Shuffling the quote deck…' : 'Picking a line from somewhere…'}</p>
+            </Textbox>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const sceneLoading = !nodeData && nodeQuery.isLoading;
+
+  return (
+    <div className={`wrap ${styles.page}`}>
+      <div className={styles.head}>
+        <div>
+          <small>FREE TIME</small>
+          <h1>Wander</h1>
+        </div>
+        <Link to="/discover" className={styles.back}>
+          ← Discover
+        </Link>
+      </div>
+
+      <div className={styles.layout}>
+        <section className={styles.sceneCard} aria-label="Current scene">
+          {nodeData ? (
+            <SceneSummary kind={current?.kind ?? 'v'} data={nodeData} />
+          ) : nodeQuery.isError ? (
+            <div className="error-box" role="alert">
+              <p>
+                That thread went nowhere.{' '}
+                {nodeQuery.error instanceof Error ? nodeQuery.error.message : ''}
+              </p>
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => void nodeQuery.refetch()}
+              >
+                Try again
+              </button>
+            </div>
+          ) : sceneLoading ? (
+            <Textbox name="Yuzu" caret>
+              <p>Pulling the thread…</p>
+            </Textbox>
+          ) : null}
+
+          {nodeData && (
+            <>
+              <h3 className={styles.hopsTitle}>Follow a thread</h3>
+              <div className={styles.hops}>
+                {hops.map((hop, i) => {
+                  const lockIn = hop.target !== 'random' && hop.kicker === 'VN ★';
+                  const random = hop.target === 'random';
+                  return (
+                    <button
+                      key={`${hop.kicker}-${hop.label}-${i}`}
+                      type="button"
+                      className={`${styles.hop} ${lockIn ? styles.hopLock : ''}`}
+                      disabled={random && rolling}
+                      onClick={() => handleHop(hop)}
+                    >
+                      <span className={styles.hopKicker}>{hop.kicker}</span>
+                      <span>{hop.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {rolling && (
+                <p className={`${styles.error} muted`} role="status">
+                  Rolling a random thread…
+                </p>
+              )}
+              {rollError && (
+                <p className={`${styles.error} yuzu-line`} role="alert">
+                  {rollError}
+                </p>
+              )}
+            </>
+          )}
+        </section>
+
+        <aside className={styles.side} aria-label="Route flowchart panel">
+          <div className={styles.sidePanel}>
+            <h2 className={styles.sideTitle}>Route flowchart</h2>
+            <Flowchart run={run} onSelect={handleSelectNode} />
+            <p style={{ marginTop: 10 }}>
+              Click any node to return there. Every thread you follow is saved locally — the
+              last ten runs stay in your history.
+            </p>
+          </div>
+          <div className={styles.sidePanel}>
+            <h2 className={styles.sideTitle}>Lock in</h2>
+            <p>
+              Found something worth reading? Pick{' '}
+              <strong style={{ color: 'var(--gold)' }}>VN ★</strong> on a visual novel to turn
+              this wander into an ending.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
