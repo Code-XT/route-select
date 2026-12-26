@@ -5,7 +5,7 @@ import { parseBBCode, type BbNode } from './parse';
 import styles from './BBCode.module.css';
 
 function isSafeHref(href: string): boolean {
-  return href.startsWith('/') || /^https?:\/\//i.test(href);
+  return (href.startsWith('/') && !href.startsWith('//')) || /^https?:\/\//i.test(href);
 }
 
 function internalEntityPath(href: string): string | null {

@@ -36,6 +36,12 @@ describe('BBCode renderer', () => {
     expect(container.textContent).toContain('x');
   });
 
+  it('rejects protocol-relative urls', () => {
+    const { container } = renderBb('[url=//evil.example]nope[/url]');
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.textContent).toContain('nope');
+  });
+
   it('external links open in a new tab safely', () => {
     renderBb('[url=https://example.com]ex[/url]');
     const link = screen.getByRole('link', { name: 'ex' });

@@ -239,7 +239,7 @@ export function List() {
             <b>{countFor(label)}</b>
           </Link>
         ))}
-        {uid && (
+        {uid && /^u\d+$/.test(uid) && (
           <a
             className={styles.newLabel}
             href={`https://vndb.org/${uid}/ulist`}
