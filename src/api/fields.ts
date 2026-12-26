@@ -60,4 +60,4 @@ export const RELEASE_PAGE = [
 export const QUOTE = 'id,quote,vn{id,title},character{id,name}';
 
 export const ULIST_SLOT =
-  `id,vote,notes,started,finished,added,lastmod,labels{id,label},vn{id,title,image{${VN_IMG}},released,rating,votecount,length,length_minutes}`;
+  `id,vote,notes,started,finished,added,lastmod,labels{id,label},vn{id,title,image{${VN_IMG}},released,rating,votecount,length,length_minutes,developers{id,name}}`;

@@ -1,0 +1,285 @@
+.page {
+  padding-top: 26px;
+  padding-bottom: 48px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--mist);
+}
+
+.back {
+  color: var(--mist);
+  font-size: 12px;
+}
+
+.back:hover {
+  color: var(--peach);
+}
+
+.progress {
+  font-size: 10.5px;
+  letter-spacing: 0.3em;
+  color: var(--peach);
+  margin-left: auto;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.scene {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #2f2756;
+  background:
+    linear-gradient(180deg, rgba(42, 33, 80, 0.7), rgba(106, 67, 120, 0.55) 55%, rgba(199, 120, 138, 0.5)),
+    #1b1636;
+  padding: 26px 22px 22px;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.choices {
+  display: flex;
+  justify-content: center;
+}
+
+.stage {
+  margin-top: auto;
+  width: 100%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.lineBox {
+  min-height: 96px;
+  cursor: pointer;
+}
+
+.line {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.65;
+  min-height: 1.65em;
+}
+
+.hintRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--mist);
+}
+
+.log {
+  background: rgba(19, 15, 38, 0.7);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 14px 16px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.log h2 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+
+.logEmpty {
+  font-size: 12px;
+  color: var(--mist);
+  line-height: 1.6;
+}
+
+.logEntry {
+  border-top: 1px dashed var(--border-hard);
+  padding: 10px 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #d6cdea;
+}
+
+.logEntry:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.logEntry p {
+  margin: 0 0 4px;
+}
+
+.logWho {
+  color: var(--peach);
+  font-family: var(--font-display);
+  font-size: 12px;
+  margin-right: 4px;
+}
+
+.logAnswer {
+  color: var(--gold);
+}
+
+/* ---- ending ---- */
+.ending {
+  padding-top: 8px;
+}
+
+.endingHead {
+  margin-bottom: 20px;
+}
+
+.endingKicker {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.endingHead h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.08;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.altTitle {
+  font-family: var(--font-display);
+  color: var(--gold);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  margin-top: 8px;
+}
+
+.endingGrid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.endingCover {
+  border: 5px solid var(--paper);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+.endingBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.facts {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--mist);
+}
+
+.facts b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--paper);
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.description {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #e4dbf3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+}
+
+.description p {
+  margin: 0 0 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.badEnd {
+  max-width: 720px;
+  margin: 24px auto 0;
+  text-align: center;
+}
+
+.badEndKicker {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.35em;
+  color: #f0c6cf;
+  margin-bottom: 10px;
+}
+
+.badEnd h1 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 5vw, 46px);
+  margin: 0 0 20px;
+}
+
+.badEndActions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.loadingBox {
+  max-width: 640px;
+  margin: 30px auto 0;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .log {
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .endingGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .endingCover {
+    width: 190px;
+    margin: 0 auto;
+  }
+  .scene {
+    padding: 18px 14px;
+  }
+}
