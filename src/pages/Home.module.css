@@ -240,18 +240,29 @@
 
 @media (max-width: 720px) {
   .hero {
-    height: 520px;
+    height: auto;
+    min-height: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 26px 16px 20px;
   }
   .logo {
-    left: 20px;
-    top: 26px;
+    position: relative;
+    left: auto;
+    top: auto;
   }
   .logo h1 {
-    font-size: 50px;
+    font-size: 48px;
   }
   .menu {
-    right: 20px;
-    top: 26px;
+    position: relative;
+    right: auto;
+    top: auto;
+    text-align: left;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px 16px;
   }
   .menu a {
     font-size: 18px;
@@ -260,9 +271,11 @@
     display: none;
   }
   .search {
-    left: 16px;
-    right: 16px;
-    bottom: 18px;
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin-top: auto;
   }
   .search input {
     font-size: 16px;

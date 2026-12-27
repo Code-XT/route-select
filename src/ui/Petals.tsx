@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useSettings } from '../settings/settings';
+import { usePrefersReducedMotion } from '../settings/usePrefersReducedMotion';
 import styles from './Petals.module.css';
 
 function seeded(seed: number): () => number {
@@ -12,6 +13,7 @@ function seeded(seed: number): () => number {
 
 export function Petals() {
   const [settings] = useSettings();
+  const osReduced = usePrefersReducedMotion();
   const petals = useMemo(() => {
     const rand = seeded(20261220);
     return Array.from({ length: 16 }, (_, i) => ({
@@ -23,7 +25,7 @@ export function Petals() {
     }));
   }, []);
 
-  if (settings.reduceMotion) return null;
+  if (settings.reduceMotion || osReduced) return null;
 
   return (
     <div className={styles.petals} aria-hidden="true">

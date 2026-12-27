@@ -78,3 +78,13 @@
   color: var(--night);
   outline: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
+}
+
+:global(:root[data-reduce-motion='true']) .card:hover {
+  transform: none;
+}

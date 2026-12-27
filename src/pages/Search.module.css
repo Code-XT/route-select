@@ -110,6 +110,20 @@
   margin-bottom: 4px;
 }
 
+.configHeadActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sheetBackdrop {
+  display: none;
+}
+
+.sheetClose {
+  display: none;
+}
+
 .configHead span {
   font-family: var(--font-display);
   font-size: 16px;
@@ -449,4 +463,53 @@
   .inputRow input {
     font-size: 16px;
   }
+  .sheetBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgba(10, 8, 22, 0.72);
+    backdrop-filter: blur(2px);
+  }
+  .configOpen {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 60;
+    max-height: 82vh;
+    overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    background: #171230;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
+    padding: 20px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+    animation: sheetUp 0.2s ease-out;
+  }
+  .sheetClose {
+    display: inline-flex;
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .configOpen {
+    animation: none;
+  }
+}
+
+:global(:root[data-reduce-motion='true']) .configOpen {
+  animation: none;
 }

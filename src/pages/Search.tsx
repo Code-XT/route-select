@@ -565,6 +565,15 @@ export function Search() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFiltersOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [filtersOpen]);
+
   const patchState = useCallback(
     (patch: Partial<SearchState>) => {
       setSp(
@@ -760,6 +769,13 @@ export function Search() {
       )}
 
       <div className={`${styles.layout} ${state.kind === 'vn' ? '' : styles.layoutFull}`}>
+        {state.kind === 'vn' && filtersOpen && (
+          <div
+            className={styles.sheetBackdrop}
+            aria-hidden="true"
+            onClick={() => setFiltersOpen(false)}
+          />
+        )}
         {state.kind === 'vn' && (
           <aside
             className={`${styles.config} ${filtersOpen ? styles.configOpen : ''}`}
@@ -767,14 +783,24 @@ export function Search() {
           >
             <div className={styles.configHead}>
               <span>Filters</span>
-              <button
-                type="button"
-                className="btn ghost small"
-                onClick={clearFilters}
-                disabled={!filtersDirty}
-              >
-                Reset
-              </button>
+              <div className={styles.configHeadActions}>
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  onClick={clearFilters}
+                  disabled={!filtersDirty}
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  className={`btn small ${styles.sheetClose}`}
+                  aria-label="Close filters"
+                  onClick={() => setFiltersOpen(false)}
+                >
+                  Done
+                </button>
+              </div>
             </div>
 
             <h6>Length</h6>

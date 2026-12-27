@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSettings } from '../settings/settings';
+import { usePrefersReducedMotion } from '../settings/usePrefersReducedMotion';
 import styles from './Typewriter.module.css';
 
 const SPEED_MS: Record<'slow' | 'normal' | 'fast', number> = {
@@ -17,8 +18,13 @@ export interface TypewriterProps {
 
 export function Typewriter({ text, speed, onDone, className }: TypewriterProps) {
   const [settings] = useSettings();
+  const osReduced = usePrefersReducedMotion();
   const effective = speed ?? settings.textSpeed;
-  const instant = effective === 'instant' || settings.textSpeed === 'instant' || settings.reduceMotion;
+  const instant =
+    effective === 'instant' ||
+    settings.textSpeed === 'instant' ||
+    settings.reduceMotion ||
+    osReduced;
   const [count, setCount] = useState(instant ? text.length : 0);
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);

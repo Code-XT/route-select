@@ -40,4 +40,24 @@ describe('Typewriter', () => {
     expect(el.textContent).toBe('Hello');
     expect(onDone).toHaveBeenCalled();
   });
+
+  it('shows full text immediately when OS prefers reduced motion', () => {
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    try {
+      render(<Typewriter text="Still line" speed="slow" />);
+      expect(screen.getByTitle(/finish/i).textContent).toBe('Still line');
+    } finally {
+      window.matchMedia = original;
+    }
+  });
 });

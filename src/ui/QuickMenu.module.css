@@ -60,7 +60,7 @@
     max-width: none;
     border-radius: 0;
     justify-content: space-around;
-    padding: 6px 4px;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
     overflow-x: auto;
   }
 
@@ -70,8 +70,8 @@
 
   .quick a,
   .quickBtn {
-    padding: 8px 8px;
-    letter-spacing: 0.08em;
-    font-size: 11px;
+    padding: 8px 6px;
+    letter-spacing: 0.06em;
+    font-size: 10.5px;
   }
 }

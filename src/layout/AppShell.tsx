@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { onThrottle } from '../api/kana';
 import { getHistory, type Visit } from '../history/history';
+import { useSettings } from '../settings/settings';
 import { Dialog } from '../ui/Dialog';
 import { QuickMenu } from '../ui/QuickMenu';
 import { ToastHost, toast } from '../ui/Toast';
@@ -21,8 +22,17 @@ const KIND_LABEL: Record<string, string> = {
 
 export function AppShell() {
   const navigate = useNavigate();
+  const [settings] = useSettings();
   const [logOpen, setLogOpen] = useState(false);
   const [history, setHistory] = useState<Visit[]>(() => getHistory());
+
+  useEffect(() => {
+    if (settings.reduceMotion) {
+      document.documentElement.dataset.reduceMotion = 'true';
+    } else {
+      delete document.documentElement.dataset.reduceMotion;
+    }
+  }, [settings.reduceMotion]);
 
   useEffect(() => {
     return onThrottle(() => {
