@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { KanaError } from '../api/kana';
 import { getVn, qk } from '../api/queries';
 import { useListEdit } from '../list/editContext';
 import { useList } from '../list/useList';
 import { useSession } from '../session/SessionProvider';
 import { recordVisit } from '../history/history';
 import { Textbox } from '../ui/Textbox';
+import { NotFound } from './NotFound';
 import { CharacterSelect } from './vn/CharacterSelect';
 import { Gallery } from './vn/Gallery';
 import { VnHero } from './vn/Hero';
@@ -50,18 +52,29 @@ export function Vn() {
     );
   }
 
+  if ((error instanceof KanaError && error.status === 404) || (!isError && !vn)) {
+    return <NotFound />;
+  }
+
   if (isError || !vn) {
     return (
       <div className={`wrap ${styles.state}`}>
-        <div className="error-box" role="alert">
-          <p>
-            That visual novel couldn&apos;t be found.{' '}
-            {error instanceof Error ? error.message : ''}
-          </p>
-          <button type="button" className="btn small" onClick={() => void refetch()}>
-            Try again
-          </button>
-        </div>
+        <Textbox name="Yuzu">
+          <div role="alert">
+            <p>
+              That visual novel couldn&apos;t be loaded.{' '}
+              {error instanceof Error ? error.message : ''}
+            </p>
+            <button
+              type="button"
+              className="btn small"
+              style={{ marginTop: 12 }}
+              onClick={() => void refetch()}
+            >
+              Retry
+            </button>
+          </div>
+        </Textbox>
       </div>
     );
   }

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { entityPath } from '../api/ids';
+import { KanaError } from '../api/kana';
 import {
   getCharacter,
   getCharacterQuotes,
@@ -15,6 +16,7 @@ import { isSpoiler, visibleBySpoiler } from '../content/spoilers';
 import { useSettings } from '../settings/settings';
 import { Chip } from '../ui/Chip';
 import { Textbox } from '../ui/Textbox';
+import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ProfileLayout } from './entity/ProfileLayout';
 import type { ProfileStat } from './entity/ProfileLayout';
 import styles from './entity/entity.module.css';
@@ -79,10 +81,13 @@ export function Character() {
   }, [vaQuery.data, id]);
 
   if (isLoading) return <EntityLoading label="Opening the character file…" />;
+  if ((error instanceof KanaError && error.status === 404) || (!isError && !character)) {
+    return <NotFound />;
+  }
   if (isError || !character) {
     return (
       <EntityError
-        title="That character couldn't be found."
+        title="That character couldn't be loaded."
         message={error instanceof Error ? error.message : ''}
         onRetry={() => void refetch()}
       />

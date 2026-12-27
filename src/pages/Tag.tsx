@@ -1,9 +1,11 @@
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { KanaError } from '../api/kana';
 import { VN_CARD } from '../api/fields';
 import { getTag, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
 import { useSettings } from '../settings/settings';
+import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ProfileLayout } from './entity/ProfileLayout';
 import { LinkedGrid } from './entity/LinkedGrid';
 import styles from './entity/entity.module.css';
@@ -22,10 +24,13 @@ export function Tag() {
   });
 
   if (isLoading) return <EntityLoading label="Opening the tag file…" />;
+  if ((error instanceof KanaError && error.status === 404) || (!isError && !tag)) {
+    return <NotFound />;
+  }
   if (isError || !tag) {
     return (
       <EntityError
-        title="That tag couldn't be found."
+        title="That tag couldn't be loaded."
         message={error instanceof Error ? error.message : ''}
         onRetry={() => void refetch()}
       />

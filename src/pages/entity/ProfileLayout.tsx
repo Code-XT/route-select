@@ -102,14 +102,21 @@ export function EntityError({
 }) {
   return (
     <div className={`wrap ${styles.state}`}>
-      <div className="error-box" role="alert">
-        <p>
-          {title} {message}
-        </p>
-        <button type="button" className="btn small" onClick={onRetry}>
-          Try again
-        </button>
-      </div>
+      <Textbox name="Yuzu">
+        <div role="alert">
+          <p>
+            {title} {message}
+          </p>
+          <button
+            type="button"
+            className="btn small"
+            style={{ marginTop: 12 }}
+            onClick={onRetry}
+          >
+            Retry
+          </button>
+        </div>
+      </Textbox>
     </div>
   );
 }

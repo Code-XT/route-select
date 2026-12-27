@@ -1,8 +1,10 @@
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { KanaError } from '../api/kana';
 import { VN_CARD } from '../api/fields';
 import { getProducer, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
+import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ExternalLinks, ProfileLayout } from './entity/ProfileLayout';
 import { LinkedGrid } from './entity/LinkedGrid';
 import styles from './entity/entity.module.css';
@@ -28,10 +30,13 @@ export function Producer() {
   });
 
   if (isLoading) return <EntityLoading label="Opening the producer file…" />;
+  if ((error instanceof KanaError && error.status === 404) || (!isError && !producer)) {
+    return <NotFound />;
+  }
   if (isError || !producer) {
     return (
       <EntityError
-        title="That producer couldn't be found."
+        title="That producer couldn't be loaded."
         message={error instanceof Error ? error.message : ''}
         onRetry={() => void refetch()}
       />

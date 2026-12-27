@@ -1,8 +1,10 @@
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { KanaError } from '../api/kana';
 import { CHAR_CARD, VN_CARD } from '../api/fields';
 import { getStaff, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
+import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ExternalLinks, ProfileLayout } from './entity/ProfileLayout';
 import { LinkedGrid } from './entity/LinkedGrid';
 import styles from './entity/entity.module.css';
@@ -20,10 +22,13 @@ export function Staff() {
   });
 
   if (isLoading) return <EntityLoading label="Opening the staff file…" />;
+  if ((error instanceof KanaError && error.status === 404) || (!isError && !staff)) {
+    return <NotFound />;
+  }
   if (isError || !staff) {
     return (
       <EntityError
-        title="That staff member couldn't be found."
+        title="That staff member couldn't be loaded."
         message={error instanceof Error ? error.message : ''}
         onRetry={() => void refetch()}
       />

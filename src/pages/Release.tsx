@@ -1,10 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { KanaError } from '../api/kana';
 import { entityPath } from '../api/ids';
 import { getRelease, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
 import { minageLabel, platformFlag } from '../content/labels';
 import { Cover } from '../ui/Cover';
+import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ExternalLinks, ProfileLayout } from './entity/ProfileLayout';
 import styles from './entity/entity.module.css';
 
@@ -53,10 +55,13 @@ export function Release() {
   });
 
   if (isLoading) return <EntityLoading label="Opening the release file…" />;
+  if ((error instanceof KanaError && error.status === 404) || (!isError && !release)) {
+    return <NotFound />;
+  }
   if (isError || !release) {
     return (
       <EntityError
-        title="That release couldn't be found."
+        title="That release couldn't be loaded."
         message={error instanceof Error ? error.message : ''}
         onRetry={() => void refetch()}
       />

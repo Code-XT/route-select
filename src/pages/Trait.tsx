@@ -1,9 +1,11 @@
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { KanaError } from '../api/kana';
 import { CHAR_CARD } from '../api/fields';
 import { getTrait, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
 import { useSettings } from '../settings/settings';
+import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ProfileLayout } from './entity/ProfileLayout';
 import { LinkedGrid } from './entity/LinkedGrid';
 import styles from './entity/entity.module.css';
@@ -22,10 +24,13 @@ export function Trait() {
   });
 
   if (isLoading) return <EntityLoading label="Opening the trait file…" />;
+  if ((error instanceof KanaError && error.status === 404) || (!isError && !trait)) {
+    return <NotFound />;
+  }
   if (isError || !trait) {
     return (
       <EntityError
-        title="That trait couldn't be found."
+        title="That trait couldn't be loaded."
         message={error instanceof Error ? error.message : ''}
         onRetry={() => void refetch()}
       />
