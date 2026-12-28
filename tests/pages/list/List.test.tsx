@@ -179,8 +179,25 @@ describe('List page', () => {
     expect(titles).toEqual(['Alpha Story', 'Beta Story', 'Gamma Story']);
     expect(screen.getByText('Read slowly')).toBeInTheDocument();
     expect(screen.getByText('9')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Alpha Story'));
+    fireEvent.click(screen.getByText('Read slowly'));
     expect(openEdit).toHaveBeenCalledWith({ id: 'v1', title: 'Alpha Story' });
+  });
+
+  it('links each title to its VN page without opening the edit dialog', () => {
+    renderList();
+    const link = screen.getByRole('link', { name: 'Alpha Story' });
+    expect(link).toHaveAttribute('href', '/v/1');
+    fireEvent.click(link);
+    expect(openEdit).not.toHaveBeenCalled();
+  });
+
+  it('edits using the top-level entry id even when vn.id is missing', () => {
+    const apiEntry = entry('v9', 'No Nested Id', { lastmod: 50 });
+    apiEntry.vn.id = undefined as unknown as string;
+    mockList.mockReturnValue(listResult([apiEntry]));
+    renderList();
+    fireEvent.click(screen.getByText('No Nested Id').closest('[role="button"]')!);
+    expect(openEdit).toHaveBeenCalledWith({ id: 'v9', title: 'No Nested Id' });
   });
 
   it('filters by label page route', () => {

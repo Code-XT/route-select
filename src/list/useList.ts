@@ -5,7 +5,13 @@ import type { UlistEntry, UlistLabel } from '../api/types';
 import { useSession } from '../session/SessionProvider';
 import { toast } from '../ui/toast';
 import { diffEntry, type EntryDraft } from './diff';
-import { fetchLabels, fetchWholeList, patchEntry, removeEntry } from './listApi';
+import {
+  fetchLabels,
+  fetchWholeList,
+  normalizeUlistEntry,
+  patchEntry,
+  removeEntry,
+} from './listApi';
 
 export interface UseListResult {
   entries: UlistEntry[];
@@ -39,7 +45,10 @@ export function useList(): UseListResult {
     gcTime: 24 * 60 * 60 * 1000,
   });
 
-  const entries = useMemo(() => entriesQuery.data ?? [], [entriesQuery.data]);
+  const entries = useMemo(
+    () => (entriesQuery.data ?? []).map(normalizeUlistEntry),
+    [entriesQuery.data],
+  );
   const labels = useMemo(() => labelsQuery.data ?? [], [labelsQuery.data]);
   const byVn = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
 

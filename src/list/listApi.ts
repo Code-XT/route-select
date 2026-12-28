@@ -3,8 +3,18 @@ import { fetchLabelsApi, fetchWholeListPages } from '../api/queries';
 import type { UlistEntry, UlistLabel } from '../api/types';
 import { getSession } from '../session/session';
 
-export function fetchWholeList(userId: string): Promise<UlistEntry[]> {
-  return fetchWholeListPages(userId);
+/**
+ * VNDB omits `vn.id` from ulist results (the top-level `id` is the VN id), so
+ * fill it in to keep the rest of the app from building `/ulist/undefined`.
+ */
+export function normalizeUlistEntry(entry: UlistEntry): UlistEntry {
+  if (entry.vn?.id) return entry;
+  return { ...entry, vn: { ...entry.vn, id: entry.id } };
+}
+
+export async function fetchWholeList(userId: string): Promise<UlistEntry[]> {
+  const entries = await fetchWholeListPages(userId);
+  return entries.map(normalizeUlistEntry);
 }
 
 export function fetchLabels(userId: string | null): Promise<UlistLabel[]> {

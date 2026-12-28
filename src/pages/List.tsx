@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { entityPath } from '../api/ids';
 import type { UlistEntry, UlistLabel } from '../api/types';
 import { formatDayMonth, formatDayMonthYear } from '../content/format';
 import { recordVisit } from '../history/history';
@@ -295,12 +296,13 @@ export function List() {
                 tabIndex={0}
                 className={styles.slot}
                 onClick={() =>
-                  openEdit({ id: entry.vn.id, title: entry.vn.title })
+                  openEdit({ id: entry.id, title: entry.vn.title })
                 }
                 onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    openEdit({ id: entry.vn.id, title: entry.vn.title });
+                    openEdit({ id: entry.id, title: entry.vn.title });
                   }
                 }}
               >
@@ -311,7 +313,15 @@ export function List() {
                   className={styles.cover}
                 />
                 <div className={styles.slotBody}>
-                  <h5>{entry.vn.title}</h5>
+                  <h5>
+                    <Link
+                      to={entityPath(entry.id) ?? `/v/${entry.id.replace(/^v/, '')}`}
+                      className={styles.titleLink}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {entry.vn.title}
+                    </Link>
+                  </h5>
                   <div className={styles.when}>{slotWhen(entry)}</div>
                   {shownLabels.length > 0 && (
                     <div className={styles.labs}>

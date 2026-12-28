@@ -82,4 +82,15 @@ describe('listApi', () => {
     expect(all.map((e) => e.id)).toEqual(['v1', 'v2', 'v3']);
     expect(mockFetch).toHaveBeenCalledTimes(3);
   });
+
+  it('fetchWholeList fills in vn.id that VNDB omits from ulist results', async () => {
+    mockFetch.mockResolvedValueOnce({
+      results: [{ id: 'v42', vn: { title: 'No nested id' } }],
+      more: false,
+    });
+    const [entry] = await fetchWholeList('u2');
+    expect(entry.id).toBe('v42');
+    expect(entry.vn.id).toBe('v42');
+    expect(entry.vn.title).toBe('No nested id');
+  });
 });
