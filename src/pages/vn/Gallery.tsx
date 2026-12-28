@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { VndbImage } from '../../api/types';
 import { imagePolicy } from '../../content/imagePolicy';
 import { useSettings } from '../../settings/settings';
@@ -10,15 +10,18 @@ import styles from './vn.module.css';
 function Shot({
   shot,
   index,
+  total,
   onOpen,
 }: {
   shot: VndbImage;
   index: number;
+  total: number;
   onOpen: (index: number) => void;
 }) {
   const [settings] = useSettings();
   const [revealed, setRevealed] = useState(false);
   const policy = imagePolicy(shot, settings);
+  const label = `Screenshot ${index + 1} of ${total}`;
 
   if (policy === 'hide') {
     return (
@@ -38,7 +41,12 @@ function Shot({
           loading="lazy"
           data-blurred="true"
         />
-        <Veil label="tap to reveal" sub="rated suggestive" onClick={() => setRevealed(true)} />
+        <Veil
+          label="tap to reveal"
+          sub="rated suggestive"
+          ariaLabel={`Reveal ${label.toLowerCase()}`}
+          onClick={() => setRevealed(true)}
+        />
       </div>
     );
   }
@@ -49,7 +57,7 @@ function Shot({
       className={`${styles.galItem} ${styles.galBtn}`}
       data-policy={policy}
       onClick={() => onOpen(index)}
-      aria-label="Open screenshot"
+      aria-label={`Open ${label.toLowerCase()}`}
     >
       <img
         className={styles.galImg}
@@ -63,18 +71,47 @@ function Shot({
 
 export function Gallery({ screenshots }: { screenshots: VndbImage[] }) {
   const [open, setOpen] = useState<number | null>(null);
+  const [lightboxRevealed, setLightboxRevealed] = useState(false);
   const [settings] = useSettings();
 
-  if (screenshots.length === 0) return null;
-
-  const current = open != null ? screenshots[open] : null;
-  const canShow = current ? imagePolicy(current, settings) !== 'hide' : false;
-
   const step = (dir: 1 | -1) => {
+    setLightboxRevealed(false);
     setOpen((idx) => {
       if (idx == null) return idx;
       return (idx + dir + screenshots.length) % screenshots.length;
     });
+  };
+
+  useEffect(() => {
+    if (open == null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setLightboxRevealed(false);
+        setOpen((idx) =>
+          idx == null ? idx : (idx - 1 + screenshots.length) % screenshots.length,
+        );
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setLightboxRevealed(false);
+        setOpen((idx) =>
+          idx == null ? idx : (idx + 1) % screenshots.length,
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, screenshots.length]);
+
+  if (screenshots.length === 0) return null;
+
+  const current = open != null ? screenshots[open] : null;
+  const policy = current ? imagePolicy(current, settings) : null;
+  const title = open != null ? `Screenshot ${open + 1} of ${screenshots.length}` : undefined;
+
+  const openAt = (index: number) => {
+    setLightboxRevealed(false);
+    setOpen(index);
   };
 
   return (
@@ -82,7 +119,13 @@ export function Gallery({ screenshots }: { screenshots: VndbImage[] }) {
       <Section kicker="CG GALLERY" title="Screenshots" />
       <div className={styles.gallery}>
         {screenshots.map((shot, i) => (
-          <Shot key={shot.id} shot={shot} index={i} onOpen={setOpen} />
+          <Shot
+            key={shot.id}
+            shot={shot}
+            index={i}
+            total={screenshots.length}
+            onOpen={openAt}
+          />
         ))}
       </div>
 
@@ -90,7 +133,7 @@ export function Gallery({ screenshots }: { screenshots: VndbImage[] }) {
         open={current != null}
         onClose={() => setOpen(null)}
         wide
-        title={open != null ? `Screenshot ${open + 1} of ${screenshots.length}` : undefined}
+        title={title}
         footer={
           screenshots.length > 1 ? (
             <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between', width: '100%' }}>
@@ -104,8 +147,28 @@ export function Gallery({ screenshots }: { screenshots: VndbImage[] }) {
           ) : undefined
         }
       >
-        {current && canShow && (
-          <img className={styles.lightboxImg} src={current.url} alt="" />
+        {current && policy === 'hide' && (
+          <p className="muted">This screenshot is hidden by your content filter.</p>
+        )}
+        {current && policy !== 'hide' && (
+          <div className={styles.lightboxStage}>
+            <img
+              className={`${styles.lightboxImg} ${
+                policy === 'blur' && !lightboxRevealed ? styles.blurred : ''
+              }`}
+              src={current.url}
+              alt={title ?? 'Screenshot'}
+              data-blurred={policy === 'blur' && !lightboxRevealed ? 'true' : undefined}
+            />
+            {policy === 'blur' && !lightboxRevealed && (
+              <Veil
+                label="tap to reveal"
+                sub="rated suggestive"
+                ariaLabel="Reveal screenshot"
+                onClick={() => setLightboxRevealed(true)}
+              />
+            )}
+          </div>
         )}
       </Dialog>
     </section>

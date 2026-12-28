@@ -28,7 +28,7 @@ describe('Cover / Veil', () => {
     const img = container.querySelector('img');
     expect(img).not.toBeNull();
     expect(img).toHaveAttribute('data-blurred', 'true');
-    fireEvent.click(screen.getByRole('button', { name: /tap to reveal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /reveal image: suggestive/i }));
     expect(container.querySelector('img')).not.toHaveAttribute('data-blurred');
     expect(screen.queryByRole('button')).toBeNull();
   });

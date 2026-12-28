@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -239,6 +239,20 @@ describe('VN page', () => {
     expect(locked.querySelector('img')).toBeNull();
     const shown = gallery.querySelector('[data-policy="show"]') as HTMLElement;
     expect(shown.querySelector('img')?.getAttribute('src')).toContain('sf/2.jpg');
+  });
+
+  it('opens screenshots in an accessible lightbox with keyboard navigation and close button', async () => {
+    renderVn();
+    await screen.findByRole('heading', { level: 1 });
+    fireEvent.click(screen.getByRole('button', { name: 'Open screenshot 2 of 2' }));
+    const dialog = screen.getByRole('dialog', { name: 'Screenshot 2 of 2' });
+    expect(within(dialog).getByRole('img', { name: 'Screenshot 2 of 2' })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(screen.getByRole('dialog', { name: 'Screenshot 1 of 2' })).toBeInTheDocument();
+    expect(screen.getByText('This screenshot is hidden by your content filter.')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Screenshot 1 of 2' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('renders one route-map node per relation with its label', async () => {

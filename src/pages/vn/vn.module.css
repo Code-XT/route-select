@@ -282,13 +282,18 @@
   transform: scale(1.08);
 }
 
+.lightboxStage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0f0c20;
+}
+
 .lightboxImg {
   width: 100%;
   max-height: 64vh;
   object-fit: contain;
   display: block;
-  border-radius: 8px;
-  background: #0f0c20;
 }
 
 /* ---- route map ---- */

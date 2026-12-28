@@ -59,7 +59,12 @@ export function Cover({
           />
         )}
         {!revealed && (
-          <Veil label={revealLabel} sub="rated suggestive" onClick={() => setRevealed(true)} />
+          <Veil
+            label={revealLabel}
+            sub="rated suggestive"
+            ariaLabel={`Reveal image: ${alt}`}
+            onClick={() => setRevealed(true)}
+          />
         )}
       </>
     );

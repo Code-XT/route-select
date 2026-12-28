@@ -86,6 +86,14 @@ export function Dialog({ open, onClose, title, nameplate, children, footer, wide
           {title != null && <h3 className={styles.title}>{title}</h3>}
           <div className={styles.content}>{children}</div>
           {footer != null && <div className={styles.foot}>{footer}</div>}
+          <button
+            type="button"
+            className={styles.close}
+            aria-label="Close dialog"
+            onClick={() => onCloseRef.current()}
+          >
+            <span aria-hidden="true">×</span>
+          </button>
         </div>
       </div>
     </div>,
