@@ -285,7 +285,7 @@ describe('VN page', () => {
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
   });
 
-  it('shows Add to list disabled with the connect tooltip when anonymous', async () => {
+  it('shows Add to list disabled with visible and tooltip reasons when anonymous', async () => {
     mockSession.mockReturnValue(anonymous());
     mockList.mockReturnValue(listWith([]));
     renderVn();
@@ -293,6 +293,28 @@ describe('VN page', () => {
     const add = screen.getByRole('button', { name: 'Add to list' });
     expect(add).toBeDisabled();
     expect(add).toHaveAttribute('title', 'Connect your VNDB account in Config');
+    expect(add).toHaveAccessibleDescription(
+      'Connect your VNDB account in Config to add this to your list.',
+    );
+  });
+
+  it('orders section navigation to match the page and includes Tags', async () => {
+    renderVn();
+    await screen.findByRole('heading', { level: 1 });
+    const nav = screen.getByRole('navigation', { name: 'Sections' });
+    const labels = within(nav)
+      .getAllByRole('link')
+      .map((link) => link.textContent);
+    expect(labels).toEqual([
+      'Story',
+      'Tags',
+      'Characters',
+      'Gallery',
+      'Related',
+      'Releases',
+      'Staff',
+      'Quotes',
+    ]);
   });
 
   it('renders the story BBCode and staff credits', async () => {

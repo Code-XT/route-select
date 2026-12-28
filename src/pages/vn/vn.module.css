@@ -2,6 +2,14 @@
   padding-bottom: 20px;
 }
 
+.page section[id] {
+  scroll-margin-top: 16px;
+}
+
+.page section[id]:focus {
+  outline: none;
+}
+
 .state {
   padding-top: 60px;
 }
@@ -153,6 +161,12 @@
   opacity: 0.55;
   cursor: not-allowed;
   border-bottom-style: dashed;
+}
+
+.pillHint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--mist);
 }
 
 .vnmenu {
@@ -430,7 +444,20 @@
     min-height: 0;
   }
   .vnmenu {
-    display: none;
+    position: static;
+    flex-direction: row;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 0 16px 18px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .vnmenu a {
+    font-size: 18px;
+    padding: 4px 0;
+  }
+  .vnmenu a:hover {
+    transform: none;
   }
   .heroInner {
     flex-direction: column;

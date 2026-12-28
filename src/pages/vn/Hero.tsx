@@ -19,9 +19,18 @@ export interface VnHeroProps {
 
 const LENGTH_WORDS = ['', 'very short', 'short', 'medium', 'long', 'very long'];
 
-function scrollTo(id: string) {
+function scrollTo(id: string, reduceMotion: boolean) {
   const node = document.getElementById(id);
-  if (node) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!node) return;
+  const osReduced =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  node.focus({ preventScroll: true });
+  node.scrollIntoView({
+    behavior: reduceMotion || osReduced ? 'auto' : 'smooth',
+    block: 'start',
+  });
 }
 
 export function VnHero({
@@ -50,13 +59,22 @@ export function VnHero({
 
   const menu: { id: string; label: string }[] = [
     { id: 'story', label: 'Story' },
+    ...(vn.tags && vn.tags.length > 0 ? [{ id: 'tags', label: 'Tags' }] : []),
     { id: 'characters', label: 'Characters' },
-    { id: 'staff', label: 'Staff' },
-    { id: 'releases', label: 'Releases' },
     ...(hasGallery ? [{ id: 'gallery', label: 'Gallery' }] : []),
-    { id: 'quotes', label: 'Quotes' },
     ...(hasRelations ? [{ id: 'related', label: 'Related' }] : []),
+    { id: 'releases', label: 'Releases' },
+    ...(vn.staff?.length || vn.va?.length ? [{ id: 'staff', label: 'Staff' }] : []),
+    { id: 'quotes', label: 'Quotes' },
   ];
+
+  const listDisabledReason = entry
+    ? null
+    : !signedIn
+      ? 'Connect your VNDB account in Config to add this to your list.'
+      : !canWrite
+        ? 'Your token can read but not edit your list.'
+        : null;
 
   return (
     <header className={styles.hero}>
@@ -137,12 +155,18 @@ export function VnHero({
                       ? 'Your token can read but not edit your list'
                       : undefined
                 }
+                aria-describedby={listDisabledReason ? 'vn-list-hint' : undefined}
                 onClick={onEdit}
               >
                 Add to list
               </button>
             )}
           </div>
+          {listDisabledReason && (
+            <p id="vn-list-hint" className={styles.pillHint}>
+              {listDisabledReason}
+            </p>
+          )}
         </div>
       </div>
 
@@ -153,7 +177,7 @@ export function VnHero({
             href={`#${item.id}`}
             onClick={(e) => {
               e.preventDefault();
-              scrollTo(item.id);
+              scrollTo(item.id, settings.reduceMotion);
             }}
           >
             {item.label}

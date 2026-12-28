@@ -34,6 +34,18 @@ describe('AppShell', () => {
     expect(screen.getByRole('navigation', { name: /main navigation/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'LOAD' })).toHaveAttribute('href', '/list');
     expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute(
+      'href',
+      '#main',
+    );
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+
+  it('moves focus to the main landmark after navigation', () => {
+    renderShell('/');
+    fireEvent.click(screen.getByRole('link', { name: 'LOAD' }));
+    expect(screen.getByRole('heading', { name: 'List' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveFocus();
   });
 
   it('"/" focuses the search input when one is on the page', () => {

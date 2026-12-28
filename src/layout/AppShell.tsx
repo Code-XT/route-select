@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { onThrottle } from '../api/kana';
 import { getHistory, type Visit } from '../history/history';
 import { useSettings } from '../settings/settings';
@@ -22,9 +22,15 @@ const KIND_LABEL: Record<string, string> = {
 
 export function AppShell() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
   const [settings] = useSettings();
   const [logOpen, setLogOpen] = useState(false);
   const [history, setHistory] = useState<Visit[]>(() => getHistory());
+
+  useEffect(() => {
+    mainRef.current?.focus({ preventScroll: true });
+  }, [location.pathname]);
 
   useEffect(() => {
     if (settings.reduceMotion) {
@@ -72,7 +78,10 @@ export function AppShell() {
 
   return (
     <div className={styles.shell}>
-      <main className={styles.main}>
+      <a href="#main" className={styles.skipLink}>
+        Skip to main content
+      </a>
+      <main id="main" ref={mainRef} className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
       <QuickMenu onLog={openLog} logOpen={logOpen} />

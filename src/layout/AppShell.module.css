@@ -2,9 +2,30 @@
   min-height: 100vh;
 }
 
+.skipLink {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 200;
+  background: var(--peach);
+  color: var(--night);
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 0 0 8px 8px;
+  transition: top 0.15s;
+}
+
+.skipLink:focus {
+  top: 0;
+}
+
 .main {
   min-height: 100vh;
   padding-bottom: 110px;
+}
+
+.main:focus {
+  outline: none;
 }
 
 .logList {
