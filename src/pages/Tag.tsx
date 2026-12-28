@@ -53,6 +53,7 @@ export function Tag() {
           )}
         </>
       }
+      wanderId={tag.id}
       stats={[
         { label: 'CATEGORY', value: tag.category ?? '' },
         { label: 'VNS TAGGED', value: tag.vn_count != null ? String(tag.vn_count) : '' },

@@ -77,6 +77,15 @@ describe('Character page', () => {
     mockVa.mockResolvedValue({ results: [], more: false });
   });
 
+  it('links to a Free Time wander starting from this character', async () => {
+    renderChar();
+    await screen.findByRole('heading', { level: 1, name: 'Haruka Minase' });
+    expect(screen.getByRole('link', { name: /Wander from here/ })).toHaveAttribute(
+      'href',
+      '/discover/free?from=c123',
+    );
+  });
+
   it('shows only the stat-card fields that are present', async () => {
     renderChar();
     expect(await screen.findByRole('heading', { level: 1, name: 'Haruka Minase' })).toBeInTheDocument();

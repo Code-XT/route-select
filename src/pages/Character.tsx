@@ -167,6 +167,7 @@ export function Character() {
       original={character.original}
       image={character.image}
       roleLine={roleLine}
+      wanderId={character.id}
       stats={stats}
     >
       {traits.length > 0 && (

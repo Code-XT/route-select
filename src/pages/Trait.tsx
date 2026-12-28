@@ -51,6 +51,7 @@ export function Trait() {
           )}
         </>
       }
+      wanderId={trait.id}
       stats={[
         { label: 'GROUP', value: trait.group_name ?? '' },
         {

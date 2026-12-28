@@ -168,6 +168,11 @@ export function VnHero({
               {listDisabledReason}
             </p>
           )}
+          <div className={styles.wanderRow}>
+            <Link className="link" to={`/discover/free?from=${vn.id}`}>
+              Wander from this VN →
+            </Link>
+          </div>
         </div>
       </div>
 

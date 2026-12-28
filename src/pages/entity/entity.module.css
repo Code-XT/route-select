@@ -57,6 +57,10 @@
   color: var(--peach);
 }
 
+.wander {
+  margin-top: 12px;
+}
+
 .statcard {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));

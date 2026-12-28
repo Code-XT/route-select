@@ -54,6 +54,7 @@ export function Staff() {
       original={staff.original}
       image={null}
       roleLine={roleLine}
+      wanderId={staff.id}
       after={
         <>
           <section className={styles.section} aria-label="Visual novels">

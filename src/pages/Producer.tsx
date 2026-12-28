@@ -59,6 +59,7 @@ export function Producer() {
       original={producer.original}
       image={null}
       roleLine={roleLine}
+      wanderId={producer.id}
       after={
         <section className={styles.section} aria-label="Developed visual novels">
           <h2 className="sec">

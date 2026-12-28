@@ -16,6 +16,8 @@ export interface ProfileLayoutProps {
   original?: string | null;
   image?: VndbImage | null;
   roleLine?: ReactNode;
+  /** Entity id used by the "Wander from here" Free Time link. */
+  wanderId?: string;
   stats?: ProfileStat[];
   /** Content in the profile column, under the stat card (traits, quotes, description). */
   children?: ReactNode;
@@ -29,6 +31,7 @@ export function ProfileLayout({
   original,
   image,
   roleLine,
+  wanderId,
   stats,
   children,
   after,
@@ -43,6 +46,14 @@ export function ProfileLayout({
           {original && original !== name && <div className={styles.jp}>{original}</div>}
           <h1 className={styles.name}>{name}</h1>
           {roleLine && <div className={styles.role}>{roleLine}</div>}
+          {wanderId && (
+            <Link
+              className={`btn small ${styles.wander}`}
+              to={`/discover/free?from=${wanderId}`}
+            >
+              Wander from here →
+            </Link>
+          )}
           {present.length > 0 && (
             <div className={styles.statcard}>
               {present.map((s) => (

@@ -324,6 +324,15 @@ describe('VN page', () => {
     expect(screen.getByRole('link', { name: 'Writer Name · scenario' })).toBeInTheDocument();
   });
 
+  it('offers a Wander from this VN link into Free Time', async () => {
+    renderVn();
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.getByRole('link', { name: /Wander from this VN/ })).toHaveAttribute(
+      'href',
+      '/discover/free?from=v17',
+    );
+  });
+
   it('links the developer in the hero so visitors can browse other works', async () => {
     renderVn();
     await screen.findByRole('heading', { level: 1 });
