@@ -73,18 +73,20 @@ export function Dialog({ open, onClose, title, nameplate, children, footer, wide
         if (e.target === e.currentTarget) onCloseRef.current();
       }}
     >
-      <div
-        ref={ref}
-        className={`${styles.dialog} ${wide ? styles.wide : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={typeof title === 'string' ? title : typeof nameplate === 'string' ? nameplate : 'Dialog'}
-        tabIndex={-1}
-      >
+      <div className={`${styles.panel} ${wide ? styles.wide : ''}`}>
         {nameplate != null && <Nameplate>{nameplate}</Nameplate>}
-        {title != null && <h3 className={styles.title}>{title}</h3>}
-        <div className={styles.content}>{children}</div>
-        {footer != null && <div className={styles.foot}>{footer}</div>}
+        <div
+          ref={ref}
+          className={styles.dialog}
+          role="dialog"
+          aria-modal="true"
+          aria-label={typeof title === 'string' ? title : typeof nameplate === 'string' ? nameplate : 'Dialog'}
+          tabIndex={-1}
+        >
+          {title != null && <h3 className={styles.title}>{title}</h3>}
+          <div className={styles.content}>{children}</div>
+          {footer != null && <div className={styles.foot}>{footer}</div>}
+        </div>
       </div>
     </div>,
     document.body,
