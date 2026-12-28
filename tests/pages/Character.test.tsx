@@ -104,7 +104,7 @@ describe('Character page', () => {
     expect(spoilerTrait).toHaveAttribute('data-spoiler', 'true');
   });
 
-  it('cycles quotes when clicked', async () => {
+  it('cycles quotes with explicit previous/next buttons', async () => {
     mockQuotes.mockResolvedValue({
       results: [
         {
@@ -124,12 +124,13 @@ describe('Character page', () => {
     });
     renderChar();
     expect(await screen.findByText('First line.')).toBeInTheDocument();
-    expect(screen.getByText('1 / 2 · click to cycle')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('First line.'));
+    expect(screen.getByText('Quote 1 of 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
     expect(screen.getByText('Second line.')).toBeInTheDocument();
     expect(screen.queryByText('First line.')).toBeNull();
-    fireEvent.click(screen.getByText('Second line.'));
+    fireEvent.click(screen.getByRole('button', { name: /previous/i }));
     expect(screen.getByText('First line.')).toBeInTheDocument();
+    expect(screen.getByText('Quote 1 of 2')).toBeInTheDocument();
   });
 
   it('shows appearances, roles and rendered description', async () => {

@@ -140,23 +140,25 @@
   border-radius: 12px;
   padding: 10px;
   position: relative;
-  cursor: pointer;
-  transition: border-color 0.2s, transform 0.2s;
+  transition: border-color 0.2s;
   text-align: left;
 }
 
 .slot:hover,
-.slot:focus-visible {
+.slot:focus-within {
   border-color: var(--peach);
-  transform: translateX(3px);
-  outline: none;
+}
+
+.coverLink {
+  flex: none;
+  width: 120px;
+  align-self: center;
+  display: block;
 }
 
 .cover {
-  width: 120px;
-  flex: none;
+  width: 100%;
   box-shadow: none;
-  align-self: center;
 }
 
 .slotBody {
@@ -204,6 +206,10 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow-wrap: anywhere;
+}
+
+.editBtn {
+  margin-top: 8px;
 }
 
 .no {
@@ -270,7 +276,7 @@
 }
 
 @media (max-width: 480px) {
-  .cover {
+  .coverLink {
     width: 92px;
   }
   .slotBody {

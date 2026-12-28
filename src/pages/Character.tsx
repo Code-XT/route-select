@@ -125,8 +125,10 @@ export function Character() {
   const quotes = quotesQuery.data?.results ?? [];
   const safeIndex = quotes.length > 0 ? quoteIndex % quotes.length : 0;
   const quote = quotes[safeIndex];
-  const cycleQuote = () => {
-    if (quotes.length > 1) setQuoteIndex((i) => (i + 1) % quotes.length);
+  const stepQuote = (delta: number) => {
+    if (quotes.length > 1) {
+      setQuoteIndex((i) => (i + delta + quotes.length) % quotes.length);
+    }
   };
 
   const roleLine = (
@@ -190,19 +192,7 @@ export function Character() {
 
       {quote && (
         <>
-          <div
-            className={styles.quoteWrap}
-            role="button"
-            tabIndex={0}
-            aria-label="Next quote"
-            onClick={cycleQuote}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                cycleQuote();
-              }
-            }}
-          >
+          <div className={styles.quoteWrap}>
             <Textbox
               name={quote.character?.name ?? character.name}
               caret={quotes.length > 1}
@@ -213,8 +203,24 @@ export function Character() {
             </Textbox>
           </div>
           {quotes.length > 1 && (
-            <div className={styles.quoteHint}>
-              {safeIndex + 1} / {quotes.length} · click to cycle
+            <div className={styles.quoteControls}>
+              <span className={styles.quoteHint} aria-live="polite">
+                Quote {safeIndex + 1} of {quotes.length}
+              </span>
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => stepQuote(-1)}
+              >
+                ← Previous
+              </button>
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => stepQuote(1)}
+              >
+                Next →
+              </button>
             </div>
           )}
         </>

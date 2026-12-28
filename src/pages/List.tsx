@@ -289,36 +289,25 @@ export function List() {
           {visible.map((entry, index) => {
             const primaryId = entry.labels.find((l) => l.id !== 7)?.id;
             const shownLabels = entry.labels.filter((l) => l.id !== 7);
+            const vnPath =
+              entityPath(entry.id) ?? `/v/${entry.id.replace(/^v/, '')}`;
             return (
-              <div
-                key={entry.id}
-                role="button"
-                tabIndex={0}
-                className={styles.slot}
-                onClick={() =>
-                  openEdit({ id: entry.id, title: entry.vn.title })
-                }
-                onKeyDown={(e) => {
-                  if (e.target !== e.currentTarget) return;
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    openEdit({ id: entry.id, title: entry.vn.title });
-                  }
-                }}
-              >
-                <Cover
-                  image={entry.vn.image}
-                  alt=""
-                  ratio="16/9"
-                  className={styles.cover}
-                />
+              <article key={entry.id} className={styles.slot}>
+                <Link
+                  to={vnPath}
+                  className={styles.coverLink}
+                  aria-label={`Open ${entry.vn.title} page`}
+                >
+                  <Cover
+                    image={entry.vn.image}
+                    alt=""
+                    ratio="16/9"
+                    className={styles.cover}
+                  />
+                </Link>
                 <div className={styles.slotBody}>
                   <h5>
-                    <Link
-                      to={entityPath(entry.id) ?? `/v/${entry.id.replace(/^v/, '')}`}
-                      className={styles.titleLink}
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <Link to={vnPath} className={styles.titleLink}>
                       {entry.vn.title}
                     </Link>
                   </h5>
@@ -336,6 +325,16 @@ export function List() {
                     </div>
                   )}
                   {entry.notes && <div className={styles.note}>{entry.notes}</div>}
+                  <button
+                    type="button"
+                    className={`btn small ${styles.editBtn}`}
+                    aria-label={`Edit entry for ${entry.vn.title}`}
+                    onClick={() =>
+                      openEdit({ id: entry.id, title: entry.vn.title })
+                    }
+                  >
+                    ✎ Edit
+                  </button>
                 </div>
                 <span className={styles.no}>
                   {String(index + 1).padStart(2, '0')}
@@ -343,7 +342,7 @@ export function List() {
                 {entry.vote != null && (
                   <span className={styles.vote}>{Math.round(entry.vote / 10)}</span>
                 )}
-              </div>
+              </article>
             );
           })}
         </div>

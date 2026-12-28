@@ -109,21 +109,22 @@
 
 .quoteWrap {
   margin-top: 28px;
-  cursor: pointer;
-  user-select: none;
   border-radius: 16px;
 }
 
-.quoteWrap:focus-visible {
-  outline: 2px solid var(--peach);
-  outline-offset: 4px;
+.quoteControls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
 }
 
 .quoteHint {
   font-size: 11px;
   color: var(--mist);
-  margin-top: 6px;
-  text-align: right;
+  margin-right: auto;
 }
 
 .section {

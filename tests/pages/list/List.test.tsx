@@ -173,20 +173,24 @@ describe('List page', () => {
     expect(newLabel).toHaveAttribute('href', 'https://vndb.org/u1/ulist');
   });
 
-  it('lists all entries sorted by last modified and opens the edit dialog on click', () => {
+  it('lists all entries sorted by last modified and opens the edit dialog from its button', () => {
     renderList();
     const titles = screen.getAllByRole('heading', { level: 5 }).map((h) => h.textContent);
     expect(titles).toEqual(['Alpha Story', 'Beta Story', 'Gamma Story']);
     expect(screen.getByText('Read slowly')).toBeInTheDocument();
     expect(screen.getByText('9')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Read slowly'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit entry for Alpha Story' }));
     expect(openEdit).toHaveBeenCalledWith({ id: 'v1', title: 'Alpha Story' });
   });
 
-  it('links each title to its VN page without opening the edit dialog', () => {
+  it('links each title and cover to its VN page without opening the edit dialog', () => {
     renderList();
     const link = screen.getByRole('link', { name: 'Alpha Story' });
+    const cover = screen.getByRole('link', { name: 'Open Alpha Story page' });
     expect(link).toHaveAttribute('href', '/v/1');
+    expect(cover).toHaveAttribute('href', '/v/1');
+    fireEvent.click(cover);
+    expect(openEdit).not.toHaveBeenCalled();
     fireEvent.click(link);
     expect(openEdit).not.toHaveBeenCalled();
   });
@@ -196,7 +200,7 @@ describe('List page', () => {
     apiEntry.vn.id = undefined as unknown as string;
     mockList.mockReturnValue(listResult([apiEntry]));
     renderList();
-    fireEvent.click(screen.getByText('No Nested Id').closest('[role="button"]')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit entry for No Nested Id' }));
     expect(openEdit).toHaveBeenCalledWith({ id: 'v9', title: 'No Nested Id' });
   });
 

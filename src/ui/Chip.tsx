@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './Chip.module.css';
 
@@ -12,7 +12,9 @@ export interface ChipProps {
 }
 
 export function Chip({ href, spoiler, score, children, title, className }: ChipProps) {
-  const cls = `${styles.chip} ${spoiler ? styles.spoiler : ''} ${className ?? ''}`;
+  const [revealed, setRevealed] = useState(false);
+  const hidden = Boolean(spoiler) && !revealed;
+  const cls = `${styles.chip} ${hidden ? styles.spoiler : ''} ${className ?? ''}`;
   const content = (
     <>
       {children}
@@ -21,13 +23,26 @@ export function Chip({ href, spoiler, score, children, title, className }: ChipP
   );
   if (href) {
     return (
-      <Link className={cls} to={href} title={title} data-spoiler={spoiler ? 'true' : undefined}>
+      <Link
+        className={cls}
+        to={href}
+        title={title}
+        data-spoiler={hidden ? 'true' : undefined}
+        onClick={
+          hidden
+            ? (e) => {
+                e.preventDefault();
+                setRevealed(true);
+              }
+            : undefined
+        }
+      >
         {content}
       </Link>
     );
   }
   return (
-    <span className={cls} title={title} data-spoiler={spoiler ? 'true' : undefined}>
+    <span className={cls} title={title} data-spoiler={hidden ? 'true' : undefined}>
       {content}
     </span>
   );

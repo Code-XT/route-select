@@ -229,6 +229,16 @@ describe('VN page', () => {
     expect(screen.queryByText('Secret Twist')).toBeNull();
   });
 
+  it('reveals a spoiler tag on first click before following its link', async () => {
+    renderVn();
+    await screen.findByRole('heading', { level: 1 });
+    const mystery = screen.getByRole('link', { name: /Mystery/ });
+    expect(mystery).toHaveAttribute('data-spoiler', 'true');
+    fireEvent.click(mystery);
+    expect(mystery).not.toHaveAttribute('data-spoiler');
+    expect(mystery).toHaveAttribute('href', '/g/19');
+  });
+
   it('shows a locked veil without an img for hidden gallery screenshots', async () => {
     renderVn();
     await screen.findByRole('heading', { level: 1 });
