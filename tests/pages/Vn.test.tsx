@@ -277,4 +277,45 @@ describe('VN page', () => {
     expect(screen.getByText('bold').tagName).toBe('B');
     expect(screen.getByRole('link', { name: 'Writer Name · scenario' })).toBeInTheDocument();
   });
+
+  it('links the developer in the hero so visitors can browse other works', async () => {
+    renderVn();
+    await screen.findByRole('heading', { level: 1 });
+    const developer = screen.getByRole('link', { name: 'Placeholder Studio' });
+    expect(developer).toHaveAttribute('href', '/p/1');
+    expect(screen.getByText('Developed by')).toBeInTheDocument();
+  });
+
+  it('links release producers to their pages and labels publisher/developer roles', async () => {
+    mockReleases.mockResolvedValue({
+      results: [
+        {
+          id: 'r1',
+          title: 'Summer Release',
+          alttitle: null,
+          languages: [{ lang: 'ja', title: 'Summer Release', main: true }],
+          platforms: ['win'],
+          released: '2019-08-23',
+          minage: 18,
+          uncensored: false,
+          official: true,
+          patch: false,
+          freeware: false,
+          producers: [
+            { id: 'p2', name: 'Publisher Co', publisher: true },
+            { id: 'p3', name: 'Studio Works', developer: true },
+          ],
+        },
+      ],
+      more: false,
+    });
+    renderVn();
+    await screen.findByRole('heading', { level: 1 });
+    const publisher = await screen.findByRole('link', { name: 'Publisher Co' });
+    expect(publisher).toHaveAttribute('href', '/p/2');
+    expect(publisher.parentElement).toHaveTextContent('publisher');
+    const developer = screen.getByRole('link', { name: 'Studio Works' });
+    expect(developer).toHaveAttribute('href', '/p/3');
+    expect(developer.parentElement).toHaveTextContent('developer');
+  });
 });

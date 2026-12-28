@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { entityPath } from '../../api/ids';
 import type { UlistEntry, Vn } from '../../api/types';
 import { lengthLabel, ratingText, yearOf } from '../../content/format';
 import { imagePolicy } from '../../content/imagePolicy';
@@ -93,6 +95,23 @@ export function VnHero({
               </div>
             )}
           </div>
+
+          {vn.developers && vn.developers.length > 0 && (
+            <div className={styles.makers}>
+              <span className="kicker">Developed by</span>
+              {vn.developers.map((dev, i) => (
+                <span key={dev.id}>
+                  {i > 0 && ', '}
+                  <Link
+                    className="link"
+                    to={entityPath(dev.id) ?? `/p/${dev.id.replace(/^p/, '')}`}
+                  >
+                    {dev.name}
+                  </Link>
+                </span>
+              ))}
+            </div>
+          )}
 
           <div className={styles.pill}>
             {entry ? (

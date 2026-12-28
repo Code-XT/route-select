@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { entityPath } from '../../api/ids';
@@ -6,6 +7,13 @@ import { minageLabel, platformFlag } from '../../content/labels';
 import { Section } from '../../ui/Section';
 import { useInView } from './useInView';
 import styles from './vn.module.css';
+
+function producerRoles(producer: { developer?: boolean; publisher?: boolean }): string {
+  const roles: string[] = [];
+  if (producer.publisher) roles.push('publisher');
+  if (producer.developer) roles.push('developer');
+  return roles.join(' · ');
+}
 
 export function Releases({ vnId }: { vnId: string }) {
   const [ref, inView] = useInView<HTMLElement>();
@@ -36,6 +44,15 @@ export function Releases({ vnId }: { vnId: string }) {
       ) : (
         <div className={styles.tableWrap}>
           <table className={styles.rel}>
+            <caption className="sr-only">Releases of this visual novel</caption>
+            <thead>
+              <tr>
+                <th scope="col">Released</th>
+                <th scope="col">Edition</th>
+                <th scope="col">Publisher / developer</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
             <tbody>
               {releases.map((r) => {
                 const langs = r.languages ?? [];
@@ -44,7 +61,7 @@ export function Releases({ vnId }: { vnId: string }) {
                   ...(mainLang ? [mainLang.lang.toUpperCase()] : []),
                   ...(r.platforms ?? []).map(platformFlag),
                 ];
-                const producers = (r.producers ?? []).map((p) => p.name);
+                const producers = r.producers ?? [];
                 const notes = [minageLabel(r.minage), r.official ? 'official' : null]
                   .filter(Boolean)
                   .join(' · ');
@@ -61,7 +78,24 @@ export function Releases({ vnId }: { vnId: string }) {
                         {mainLang?.title || r.title}
                       </Link>
                     </td>
-                    <td>{producers.length > 0 ? producers.join(', ') : '—'}</td>
+                    <td>
+                      {producers.length > 0
+                        ? producers.map((p, i) => (
+                            <Fragment key={p.id}>
+                              {i > 0 && ', '}
+                              <Link
+                                className="link"
+                                to={entityPath(p.id) ?? `/p/${p.id.replace(/^p/, '')}`}
+                              >
+                                {p.name}
+                              </Link>
+                              {producerRoles(p) && (
+                                <span className={styles.producerRole}> {producerRoles(p)}</span>
+                              )}
+                            </Fragment>
+                          ))
+                        : '—'}
+                    </td>
                     <td className={styles.relMuted}>{notes}</td>
                   </tr>
                 );
