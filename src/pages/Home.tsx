@@ -282,7 +282,7 @@ export function Home() {
             New Game<small>LET YUZU PICK YOUR NEXT ONE</small>
           </Link>
           <Link to="/discover/free">
-            Free Time<small>WANDER FROM A RANDOM QUOTE</small>
+            Free Time<small>FOLLOW THREADS · RESUME YOUR TRAIL</small>
           </Link>
           <Link to="/config">
             Config<small>TOKEN · CONTENT FILTERS</small>

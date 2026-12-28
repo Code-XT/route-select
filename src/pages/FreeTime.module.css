@@ -27,6 +27,13 @@
   margin-bottom: 6px;
 }
 
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .back {
   font-size: 12px;
   color: var(--mist);
@@ -211,6 +218,98 @@
   font-size: 12px;
   color: var(--mist);
   line-height: 1.6;
+}
+
+.trailList,
+.historyList {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trailVn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: rgba(19, 15, 38, 0.75);
+}
+
+.trailLink {
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.historyItem {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: rgba(19, 15, 38, 0.75);
+  overflow: hidden;
+}
+
+.historyActive {
+  border-color: var(--peach);
+}
+
+.historyOpen {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.historyOpen:hover,
+.historyOpen:focus-visible {
+  background: rgba(255, 255, 255, 0.05);
+  outline: none;
+}
+
+.historyTitle {
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.historyMeta {
+  font-size: 10.5px;
+  color: var(--mist);
+}
+
+.historyDelete {
+  flex: none;
+  width: 30px;
+  border: 0;
+  border-left: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--mist);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.historyDelete:hover,
+.historyDelete:focus-visible {
+  color: var(--peach);
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
 }
 
 .error {

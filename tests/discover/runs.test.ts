@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   RUNS_KEY,
+  deleteRun,
   loadRun,
   loadRuns,
   saveRun,
@@ -87,6 +88,16 @@ describe('runs', () => {
     saveRun(updated);
     expect(loadRuns()).toHaveLength(1);
     expect(loadRuns()[0].nodes).toHaveLength(2);
+  });
+
+  it('deleteRun removes only the matching run and updates loadRun', () => {
+    const older = { ...startRun(node('v1', 'One')), startedAt: 1000 };
+    const newer = { ...startRun(node('v2', 'Two')), startedAt: 2000 };
+    saveRun(older);
+    saveRun(newer);
+    deleteRun(older.id);
+    expect(loadRuns().map((r) => r.id)).toEqual([newer.id]);
+    expect(loadRun()?.id).toBe(newer.id);
   });
 
   it('handles corrupt storage gracefully', () => {

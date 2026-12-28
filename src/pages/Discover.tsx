@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { Filter, Vn } from '../api/types';
 import { endingName, listEndings, unlockEnding, type Ending } from '../discover/endings';
 import { randomVn } from '../discover/random';
+import { loadRun } from '../discover/runs';
 import { recordVisit } from '../history/history';
 import { useSettings } from '../settings/settings';
 import { Cover } from '../ui/Cover';
@@ -35,6 +36,7 @@ export function Discover() {
   const [flipping, setFlipping] = useState<Vn | null>(null);
   const [endings, setEndings] = useState<Ending[]>(() => listEndings());
   const timerRef = useRef<number | null>(null);
+  const resumable = loadRun();
 
   useEffect(() => {
     recordVisit({ path: '/discover', title: 'Discover', kind: 'page' });
@@ -113,10 +115,13 @@ export function Discover() {
           <div className={styles.k}>FREE TIME</div>
           <h3>Wander</h3>
           <p>
-            Start from a random quote and follow threads: VN → writer → character → trait
-            → tag. A route flowchart records where you&apos;ve been.
+            Follow real connections across VNs, characters, creators and tags. Your trail
+            map, found VNs and past wanders stay saved, so you can pick up where you left
+            off — unlike a one-off roll.
           </p>
-          <div className={styles.go}>Start →</div>
+          <div className={styles.go}>
+            {resumable ? 'Continue your wander →' : 'Start a wander →'}
+          </div>
         </Link>
 
         <button
@@ -128,8 +133,9 @@ export function Discover() {
           <div className={styles.k}>ROLL</div>
           <h3>Random VN</h3>
           <p>
-            One button and a page-flip animation. Filters are optional: &quot;has
-            screenshots&quot;, &quot;at least 50 votes&quot;, &quot;released&quot;.
+            One button, one random page from the whole database. Filters are optional:
+            &quot;has screenshots&quot;, &quot;at least 50 votes&quot;, &quot;released&quot;.
+            No trail, no history — just spin and go.
           </p>
           <div className={styles.go}>Roll →</div>
         </button>

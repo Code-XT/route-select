@@ -89,6 +89,11 @@ export function saveRun(run: Run): void {
   writeRuns(without.slice(-MAX_RUNS));
 }
 
+/** Remove a stored run by id. */
+export function deleteRun(id: string): void {
+  writeRuns(readRuns().filter((r) => r.id !== id));
+}
+
 /** All stored runs, oldest first. */
 export function loadRuns(): Run[] {
   return readRuns();

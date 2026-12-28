@@ -19,7 +19,15 @@ import { BBCode } from '../bbcode/Render';
 import { lengthLabel, monthDay, ratingText, yearOf } from '../content/format';
 import { hopsFor, type Hop, type Node, type NodeKind } from '../discover/hops';
 import { randomQuote, randomVn } from '../discover/random';
-import { saveRun, startRun, visit, type Run } from '../discover/runs';
+import {
+  deleteRun,
+  loadRun,
+  loadRuns,
+  saveRun,
+  startRun,
+  visit,
+  type Run,
+} from '../discover/runs';
 import { getSettings } from '../settings/settings';
 import { useList } from '../list/useList';
 import { Chip } from '../ui/Chip';
@@ -381,21 +389,52 @@ function SceneSummary({ kind, data }: { kind: NodeKind; data: unknown }) {
   }
 }
 
+function runTitle(run: Run): string {
+  const first = run.nodes[0]?.label ?? 'Untitled wander';
+  return first.length > 44 ? `${first.slice(0, 43)}…` : first;
+}
+
+function shortLabel(label: string, max = 26): string {
+  return label.length > max ? `${label.slice(0, max - 1)}…` : label;
+}
+
 export function FreeTime() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const from = searchParams.get('from');
   const list = useList();
 
-  const [run, setRun] = useState<Run | null>(null);
+  const [run, setRun] = useState<Run | null>(() => (from ? null : loadRun()));
+  const [runs, setRuns] = useState<Run[]>(() => loadRuns());
   const [seedData, setSeedData] = useState<Record<string, unknown>>({});
-  const [starting, setStarting] = useState(false);
+  const [starting, setStarting] = useState(() => !from && loadRun() === null);
   const [startError, setStartError] = useState<string | null>(null);
   const [rolling, setRolling] = useState(false);
   const [rollError, setRollError] = useState<string | null>(null);
   const [lockedVn, setLockedVn] = useState<Vn | null>(null);
-  const startedRef = useRef<string | null>(null);
+  const [lockingId, setLockingId] = useState<string | null>(null);
+  const [lockError, setLockError] = useState<string | null>(null);
+  const bootedRef = useRef(false);
+  const lastFromRef = useRef<string | null>(null);
+
+  const persist = useCallback((next: Run) => {
+    saveRun(next);
+    setRuns(loadRuns());
+  }, []);
+
+  const clearFrom = useCallback(() => {
+    if (!from) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('from');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [from, setSearchParams]);
 
   const startRandom = useCallback(async () => {
+    bootedRef.current = true;
     setStarting(true);
     setStartError(null);
     try {
@@ -408,34 +447,41 @@ export function FreeTime() {
       const node: Node = { id, kind: 'quote', label: quote.quote };
       const next = startRun(node);
       setSeedData({ [id]: quote });
-      saveRun(next);
+      persist(next);
+      clearFrom();
       setLockedVn(null);
+      setLockError(null);
+      setRollError(null);
       setRun(next);
     } catch {
       setStartError("Yuzu couldn't reach the quote deck. Check your connection and try again.");
     } finally {
       setStarting(false);
     }
-  }, []);
+  }, [clearFrom, persist]);
 
   useEffect(() => {
     if (from) {
-      const token = `from:${from}`;
-      if (startedRef.current === token) return;
-      startedRef.current = token;
+      if (lastFromRef.current === from) return;
+      lastFromRef.current = from;
+      bootedRef.current = true;
       const node: Node = { id: from, kind: kindFromId(from), label: from };
       const next = startRun(node);
-      saveRun(next);
+      persist(next);
       setSeedData({});
       setLockedVn(null);
+      setLockError(null);
       setRollError(null);
+      setStartError(null);
       setRun(next);
+      clearFrom();
       return;
     }
-    if (startedRef.current || run) return;
-    startedRef.current = 'random';
+    lastFromRef.current = null;
+    if (run || bootedRef.current) return;
+    bootedRef.current = true;
     void startRandom();
-  }, [from, run, startRandom]);
+  }, [from, run, startRandom, persist, clearFrom]);
 
   const current = run ? (run.nodes[run.current] ?? null) : null;
   const seed = current ? seedData[current.id] : undefined;
@@ -451,19 +497,29 @@ export function FreeTime() {
   const nodeData = seed !== undefined ? seed : (nodeQuery.data ?? null);
 
   useEffect(() => {
-    if (!current || !nodeData) return;
+    if (!run || !current || !nodeData) return;
     const label = labelFor(current.kind, nodeData);
     if (!label || label === current.label) return;
-    setRun((prev) => {
-      if (!prev) return prev;
-      const nodes = prev.nodes.map((n, i) => (i === prev.current ? { ...n, label } : n));
-      return { ...prev, nodes };
-    });
-  }, [current, nodeData]);
+    const next = {
+      ...run,
+      nodes: run.nodes.map((n, i) => (i === run.current ? { ...n, label } : n)),
+    };
+    persist(next);
+    setRun(next);
+  }, [run, current, nodeData, persist]);
 
   const hops = useMemo<Hop[]>(
     () => (current && nodeData ? hopsFor(current, nodeData) : []),
     [current, nodeData],
+  );
+
+  const trailVns = useMemo(
+    () =>
+      (run?.nodes ?? []).filter(
+        (node, i, nodes) =>
+          node.kind === 'v' && nodes.findIndex((other) => other.id === node.id) === i,
+      ),
+    [run],
   );
 
   async function rollRandom() {
@@ -480,7 +536,7 @@ export function FreeTime() {
       }
       const target: Node = { id: vn.id, kind: 'v', label: vn.title };
       const next = visit(run, target, run.current);
-      saveRun(next);
+      persist(next);
       setRun(next);
     } catch {
       setRollError('Yuzu: "That random thread snapped. Check your connection and try again."');
@@ -501,7 +557,7 @@ export function FreeTime() {
       return;
     }
     const next = visit(run, hop.target, run.current);
-    saveRun(next);
+    persist(next);
     setRun(next);
     setRollError(null);
   }
@@ -509,10 +565,77 @@ export function FreeTime() {
   function handleSelectNode(index: number) {
     if (!run) return;
     const next = { ...run, current: index };
-    saveRun(next);
+    persist(next);
     setRun(next);
     setRollError(null);
   }
+
+  function handleOpenRun(id: string) {
+    const saved = loadRuns().find((r) => r.id === id);
+    if (!saved) return;
+    clearFrom();
+    setSeedData({});
+    setLockedVn(null);
+    setLockError(null);
+    setRollError(null);
+    setStartError(null);
+    setRun(saved);
+    setRuns(loadRuns());
+  }
+
+  function handleDeleteRun(id: string) {
+    deleteRun(id);
+    const remaining = loadRuns();
+    setRuns(remaining);
+    if (run?.id === id) {
+      setRun(remaining.length > 0 ? remaining[remaining.length - 1] : null);
+      setSeedData({});
+      setLockedVn(null);
+      setLockError(null);
+      setRollError(null);
+    }
+  }
+
+  async function lockInNode(node: Node) {
+    if (node.kind !== 'v' || lockingId) return;
+    setLockingId(node.id);
+    setLockError(null);
+    try {
+      const cached = current?.id === node.id ? extractVn(nodeData) : null;
+      const vn = cached ?? (await getVn(node.id));
+      if (vn) setLockedVn(vn);
+    } catch {
+      setLockError(
+        `Yuzu: "Couldn't open ${node.label}. Check your connection and try again."`,
+      );
+    } finally {
+      setLockingId(null);
+    }
+  }
+
+  const header = (
+    <div className={styles.head}>
+      <div>
+        <small>FREE TIME</small>
+        <h1>Wander</h1>
+      </div>
+      <div className={styles.headActions}>
+        {run && (
+          <button
+            type="button"
+            className="btn small"
+            disabled={starting}
+            onClick={() => void startRandom()}
+          >
+            ↻ New wander
+          </button>
+        )}
+        <Link to="/discover" className={styles.back}>
+          ← Discover
+        </Link>
+      </div>
+    </div>
+  );
 
   if (lockedVn) {
     return (
@@ -525,15 +648,7 @@ export function FreeTime() {
   if (!run) {
     return (
       <div className={`wrap ${styles.page}`}>
-        <div className={styles.head}>
-          <div>
-            <small>FREE TIME</small>
-            <h1>Wander</h1>
-          </div>
-          <Link to="/discover" className={styles.back}>
-            ← Discover
-          </Link>
-        </div>
+        {header}
         <div className={styles.loading}>
           {startError ? (
             <div className="error-box" role="alert">
@@ -541,17 +656,29 @@ export function FreeTime() {
               <button
                 type="button"
                 className="btn main"
-                onClick={() => {
-                  startedRef.current = 'random';
-                  void startRandom();
-                }}
+                onClick={() => void startRandom()}
               >
                 Try again
               </button>
             </div>
-          ) : (
+          ) : starting ? (
             <Textbox name="Yuzu" caret>
-              <p>{starting ? 'Shuffling the quote deck…' : 'Picking a line from somewhere…'}</p>
+              <p>Shuffling the quote deck…</p>
+            </Textbox>
+          ) : (
+            <Textbox name="Yuzu">
+              <p>
+                Nothing on the trail yet. Start with a random quote, or open any visual
+                novel, character, creator or tag and choose “Wander from here”.
+              </p>
+              <button
+                type="button"
+                className="btn main"
+                style={{ marginTop: 12 }}
+                onClick={() => void startRandom()}
+              >
+                Start a random quote
+              </button>
             </Textbox>
           )}
         </div>
@@ -563,15 +690,7 @@ export function FreeTime() {
 
   return (
     <div className={`wrap ${styles.page}`}>
-      <div className={styles.head}>
-        <div>
-          <small>FREE TIME</small>
-          <h1>Wander</h1>
-        </div>
-        <Link to="/discover" className={styles.back}>
-          ← Discover
-        </Link>
-      </div>
+      {header}
 
       <div className={styles.layout}>
         <section className={styles.sceneCard} aria-label="Current scene">
@@ -632,21 +751,92 @@ export function FreeTime() {
           )}
         </section>
 
-        <aside className={styles.side} aria-label="Route flowchart panel">
+        <aside className={styles.side} aria-label="Wander panel">
           <div className={styles.sidePanel}>
             <h2 className={styles.sideTitle}>Route flowchart</h2>
             <Flowchart run={run} onSelect={handleSelectNode} />
             <p style={{ marginTop: 10 }}>
-              Click any node to return there. Every thread you follow is saved locally — the
-              last ten runs stay in your history.
+              Click any node to branch from there. Your trail is saved automatically, so you
+              can leave and pick it back up later.
             </p>
           </div>
+
           <div className={styles.sidePanel}>
-            <h2 className={styles.sideTitle}>Lock in</h2>
+            <h2 className={styles.sideTitle}>Visual novels on this trail</h2>
+            {trailVns.length === 0 ? (
+              <p>No visual novels yet — follow a thread to one and it will appear here.</p>
+            ) : (
+              <ul className={styles.trailList}>
+                {trailVns.map((node) => (
+                  <li key={node.id} className={styles.trailVn}>
+                    <Link
+                      className={`link ${styles.trailLink}`}
+                      to={`/v/${node.id.replace(/^v/, '')}`}
+                    >
+                      {node.label}
+                    </Link>
+                    <button
+                      type="button"
+                      className="btn small"
+                      disabled={lockingId === node.id}
+                      aria-label={`Lock in ${node.label}`}
+                      onClick={() => void lockInNode(node)}
+                    >
+                      {lockingId === node.id ? 'Opening…' : 'Lock in'}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {lockError && (
+              <p className={styles.error} role="alert">
+                {lockError}
+              </p>
+            )}
             <p>
-              Found something worth reading? Pick{' '}
-              <strong style={{ color: 'var(--gold)' }}>VN ★</strong> on a visual novel to turn
-              this wander into an ending.
+              Lock in any VN you found to turn it into an ending card. The trail stays saved.
+            </p>
+          </div>
+
+          <div className={styles.sidePanel}>
+            <h2 className={styles.sideTitle}>Past wanders</h2>
+            <ul className={styles.historyList}>
+              {[...runs].reverse().map((saved) => {
+                const active = saved.id === run.id;
+                const at = saved.nodes[saved.current]?.label ?? saved.nodes[0]?.label ?? '';
+                return (
+                  <li
+                    key={saved.id}
+                    className={`${styles.historyItem} ${active ? styles.historyActive : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className={styles.historyOpen}
+                      onClick={() => handleOpenRun(saved.id)}
+                      aria-current={active ? 'true' : undefined}
+                    >
+                      <span className={styles.historyTitle}>{runTitle(saved)}</span>
+                      <span className={styles.historyMeta}>
+                        {saved.nodes.length} {saved.nodes.length === 1 ? 'stop' : 'stops'} ·
+                        now at {shortLabel(at)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.historyDelete}
+                      aria-label={`Delete wander: ${runTitle(saved)}`}
+                      title="Delete wander"
+                      onClick={() => handleDeleteRun(saved.id)}
+                    >
+                      ×
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <p>
+              The last ten wanders stay on this device. “New wander” starts a fresh quote
+              without losing this one.
             </p>
           </div>
         </aside>
