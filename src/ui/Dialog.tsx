@@ -83,9 +83,6 @@ export function Dialog({ open, onClose, title, nameplate, children, footer, wide
           aria-label={typeof title === 'string' ? title : typeof nameplate === 'string' ? nameplate : 'Dialog'}
           tabIndex={-1}
         >
-          {title != null && <h3 className={styles.title}>{title}</h3>}
-          <div className={styles.content}>{children}</div>
-          {footer != null && <div className={styles.foot}>{footer}</div>}
           <button
             type="button"
             className={styles.close}
@@ -94,6 +91,11 @@ export function Dialog({ open, onClose, title, nameplate, children, footer, wide
           >
             <span aria-hidden="true">×</span>
           </button>
+          <div className={styles.scroll}>
+            {title != null && <h3 className={styles.title}>{title}</h3>}
+            <div className={styles.content}>{children}</div>
+            {footer != null && <div className={styles.foot}>{footer}</div>}
+          </div>
         </div>
       </div>
     </div>,

@@ -26,6 +26,7 @@ function scrollTo(id: string, reduceMotion: boolean) {
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '-1');
   node.focus({ preventScroll: true });
   node.scrollIntoView({
     behavior: reduceMotion || osReduced ? 'auto' : 'smooth',
