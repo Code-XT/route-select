@@ -163,7 +163,10 @@ function EditEntryDialogInner({ vn, entry, onClose }: EditEntryDialogProps) {
       </div>
 
       <div className={styles.group}>
-        <h6 className={styles.groupTitle}>Your vote</h6>
+        <h6 className={styles.groupTitle}>
+          Your vote
+          {draft.vote != null && !Number.isInteger(draft.vote) && `: ${draft.vote}`}
+        </h6>
         <div className={styles.votes} role="group" aria-label="Your vote">
           {VOTES.map((n) => {
             const on = draft.vote === n;

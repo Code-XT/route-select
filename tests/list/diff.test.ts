@@ -81,4 +81,10 @@ describe('toDraft', () => {
       finished: null,
     });
   });
+
+  it('tells 7.5 from 8 and leaves 7.5 alone when it did not change', () => {
+    const base = { labels: [], notes: '', started: null, finished: null };
+    expect(diffEntry({ ...base, vote: 7.5 }, { ...base, vote: 8 })).toEqual({ vote: 80 });
+    expect(diffEntry({ ...base, vote: 7.5 }, { ...base, vote: 7.5, notes: 'x' })).toEqual({ notes: 'x' });
+  });
 });

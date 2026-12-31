@@ -4,7 +4,7 @@ import { qk } from '../api/queries';
 import type { UlistEntry, UlistLabel } from '../api/types';
 import { useSession } from '../session/SessionProvider';
 import { toast } from '../ui/toast';
-import { diffEntry, type EntryDraft } from './diff';
+import { apiVote, diffEntry, type EntryDraft } from './diff';
 import {
   fetchLabels,
   fetchWholeList,
@@ -81,7 +81,7 @@ export function useList(): UseListResult {
             return {
               ...entry,
               labels: after.labels.map((id) => ({ id, label: labelNames.get(id) ?? entry.labels.find((l) => l.id === id)?.label ?? `Label ${id}` })),
-              vote: after.vote == null ? null : Math.round(after.vote) * 10,
+              vote: apiVote(after.vote),
               notes: after.notes === '' ? null : after.notes,
               started: after.started || null,
               finished: after.finished || null,

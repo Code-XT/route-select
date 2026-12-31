@@ -24,6 +24,11 @@ export function toDraft(e: UlistEntry | null): EntryDraft {
   };
 }
 
+/** UI vote (1–10, halves and tenths allowed) to VNDB's 10–100 scale. */
+export function apiVote(vote: number | null): number | null {
+  return vote == null ? null : Math.round(vote * 10);
+}
+
 function filterLabels(labels: number[]): number[] {
   return [...new Set(labels)].filter((id) => Number.isInteger(id) && id >= 1 && !RESERVED_LABELS.has(id));
 }
@@ -42,10 +47,11 @@ export function diffEntry(before: EntryDraft, after: EntryDraft): Record<string,
   if (added.length) body.labels_set = added;
   if (removed.length) body.labels_unset = removed;
 
-  const beforeVote = before.vote == null ? null : Math.round(before.vote);
-  const afterVote = after.vote == null ? null : Math.round(after.vote);
+  // Compared on VNDB's 10–100 scale: votes such as 7.5 are real and must survive.
+  const beforeVote = apiVote(before.vote);
+  const afterVote = apiVote(after.vote);
   if (beforeVote !== afterVote) {
-    body.vote = afterVote === null ? null : afterVote * 10;
+    body.vote = afterVote;
   }
 
   const beforeNotes = before.notes ?? '';
