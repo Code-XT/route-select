@@ -1,0 +1,419 @@
+.scene {
+  --far: #5b3a6b;
+  --mid: #33234f;
+  --near: #15112a;
+  --hills: #7d4a78;
+  --window: #ffd79a;
+  --cloud-light: #ffc4ab;
+  --cloud-shade: #b06b86;
+  --orb: #ffe3b5;
+  --orb-glow: rgba(255, 196, 150, 0.6);
+  --orb-y: 44%;
+  /* Raises the horizon so a text box can sit below the town instead of on it. */
+  --lift: 0px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.scene[data-time='dawn'] {
+  --far: #6d6f9c;
+  --mid: #3b3b69;
+  --near: #1c1a3a;
+  --hills: #8f86b0;
+  --cloud-light: #ffe0d2;
+  --cloud-shade: #b99bbd;
+  --orb: #fff1d4;
+  --orb-glow: rgba(255, 224, 190, 0.7);
+  --orb-y: 48%;
+}
+
+.scene[data-time='day'] {
+  --far: #6f83bb;
+  --mid: #3f4f8c;
+  --near: #1c1f45;
+  --hills: #5f7cae;
+  --window: #ffe9bd;
+  --cloud-light: #fffaf3;
+  --cloud-shade: #b9c6ec;
+  --orb: #fffdf2;
+  --orb-glow: rgba(255, 252, 235, 0.55);
+  --orb-y: 12%;
+}
+
+.scene[data-time='night'] {
+  --far: #2b2556;
+  --mid: #1c1740;
+  --near: #0c0a1c;
+  --hills: #262050;
+  --cloud-light: #453b78;
+  --cloud-shade: #2c2558;
+  --orb: #f6efdc;
+  --orb-glow: rgba(214, 206, 255, 0.35);
+  --orb-y: 14%;
+}
+
+.scene[data-weather='rain'] {
+  --cloud-light: #7c7396;
+  --cloud-shade: #4b4468;
+}
+
+.scene[data-weather='fog'] {
+  --orb: #e0604f;
+  --orb-glow: rgba(224, 80, 66, 0.45);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+
+.sky[data-on='true'] {
+  opacity: 1;
+}
+
+.dawn {
+  background: linear-gradient(180deg, #2d2f63 0%, #6a659f 40%, #d79fae 68%, #ffd9b8 88%);
+}
+
+.day {
+  background: linear-gradient(180deg, #243a80 0%, #4767b0 45%, #86a3d8 72%, #f0d3c8 96%);
+}
+
+.dusk {
+  background: linear-gradient(180deg, #1b1640 0%, #4a3470 36%, #a8607e 62%, #f2a68a 82%, #ffd2a8);
+}
+
+.night {
+  background: linear-gradient(180deg, #0b0920 0%, #1a1540 50%, #3a2b63 82%, #5d3f74);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 72%;
+  fill: #fff8e6;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+
+.scene[data-time='night'] .stars {
+  opacity: 0.9;
+}
+
+.scene[data-time='dusk'] .stars {
+  opacity: 0.35;
+}
+
+.scene[data-weather='rain'] .stars,
+.scene[data-weather='fog'] .stars {
+  opacity: 0;
+}
+
+.orb {
+  position: absolute;
+  left: 58%;
+  top: var(--orb-y);
+  width: clamp(56px, 7vw, 104px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--orb);
+  box-shadow: 0 0 90px 26px var(--orb-glow);
+  transition:
+    top 1.8s ease,
+    background 1.8s ease,
+    box-shadow 1.8s ease;
+}
+
+.scene[data-weather='rain'] .orb {
+  opacity: 0.25;
+}
+
+.cloud {
+  position: absolute;
+  overflow: visible;
+}
+
+.cloud path {
+  transition: fill 1.8s ease;
+}
+
+.cloudShade {
+  fill: var(--cloud-shade);
+}
+
+.cloudLight {
+  fill: var(--cloud-light);
+}
+
+.cloudA {
+  left: 45%;
+  bottom: calc(26% + var(--lift));
+  width: max(480px, 35vw);
+  animation: drift 160s ease-in-out infinite alternate;
+}
+
+.cloudB {
+  left: -10%;
+  bottom: calc(31% + var(--lift));
+  width: max(360px, 30vw);
+  opacity: 0.5;
+  animation: drift 220s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(7vw);
+  }
+}
+
+.land {
+  position: absolute;
+  left: 0;
+  bottom: var(--lift);
+  width: 100%;
+  height: max(44%, 26.25vw);
+}
+
+.ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--lift) + 1px);
+  background: var(--near);
+  transition: background 1.8s ease;
+}
+
+.land path {
+  transition: fill 1.8s ease;
+}
+
+.hills {
+  fill: var(--hills);
+}
+
+.far {
+  fill: var(--far);
+}
+
+.mid {
+  fill: var(--mid);
+}
+
+.near,
+.poles {
+  fill: var(--near);
+}
+
+.arches {
+  fill: var(--mid);
+  opacity: 0.55;
+}
+
+.wires {
+  fill: none;
+  stroke: var(--near);
+  stroke-width: 1.6;
+}
+
+.windows {
+  fill: var(--window);
+  animation: appear 1.6s ease both;
+}
+
+.townFade {
+  animation: appear 1.2s ease both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.train {
+  transform: translateX(-760px);
+  animation: pass 46s linear infinite;
+  animation-delay: 2s;
+}
+
+.trainBody {
+  fill: var(--near);
+}
+
+.trainWindows {
+  fill: var(--window);
+}
+
+.trainStripe {
+  fill: var(--peach);
+  opacity: 0.7;
+}
+
+@keyframes pass {
+  0% {
+    transform: translateX(-760px);
+  }
+  34%,
+  100% {
+    transform: translateX(1700px);
+  }
+}
+
+.fog {
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(126, 116, 164, 0.5) 45%, rgba(70, 60, 104, 0.75));
+}
+
+/* Every particle carries --x, --y (start), --r (0–1) and --t (0 to -1, its head start). */
+.particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: appear 1.4s ease both;
+}
+
+.particles i {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  display: block;
+}
+
+.petals i,
+.rewind i {
+  --d: calc(9s + var(--r) * 8s);
+  width: calc(7px + var(--r) * 6px);
+  height: calc(6px + var(--r) * 4px);
+  background: #ffc9c4;
+  border-radius: 80% 10% 80% 10%;
+  opacity: 0.85;
+  animation: fall var(--d) linear infinite;
+  animation-delay: calc(var(--t) * var(--d));
+}
+
+/* A time loop: the petals go back up. */
+.rewind i {
+  background: #cdbcff;
+  animation-direction: reverse;
+}
+
+.leaves i {
+  --d: calc(10s + var(--r) * 9s);
+  width: calc(8px + var(--r) * 6px);
+  height: calc(8px + var(--r) * 6px);
+  background: #e0744d;
+  border-radius: 90% 8% 90% 8%;
+  animation: fall var(--d) linear infinite;
+  animation-delay: calc(var(--t) * var(--d));
+}
+
+@keyframes fall {
+  from {
+    transform: translate3d(0, -5vh, 0) rotate(0);
+  }
+  50% {
+    transform: translate3d(-5vw, 50vh, 0) rotate(260deg);
+  }
+  to {
+    transform: translate3d(-14vw, 106vh, 0) rotate(520deg);
+  }
+}
+
+.snow i {
+  --d: calc(9s + var(--r) * 11s);
+  width: calc(2px + var(--r) * 4px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  opacity: calc(0.4 + var(--r) * 0.5);
+  animation: snow var(--d) linear infinite;
+  animation-delay: calc(var(--t) * var(--d));
+}
+
+@keyframes snow {
+  from {
+    transform: translate3d(0, -3vh, 0);
+  }
+  35% {
+    transform: translate3d(2vw, 35vh, 0);
+  }
+  70% {
+    transform: translate3d(-1.5vw, 72vh, 0);
+  }
+  to {
+    transform: translate3d(1vw, 104vh, 0);
+  }
+}
+
+.rain i {
+  --d: calc(0.7s + var(--r) * 0.5s);
+  width: 1.5px;
+  height: calc(46px + var(--r) * 50px);
+  background: linear-gradient(transparent, rgba(214, 222, 255, 0.55));
+  animation: rain var(--d) linear infinite;
+  animation-delay: calc(var(--t) * var(--d));
+}
+
+@keyframes rain {
+  from {
+    transform: translate3d(6vw, -14vh, 0) rotate(5deg);
+  }
+  to {
+    transform: translate3d(-3vw, 108vh, 0) rotate(5deg);
+  }
+}
+
+.fireflies i {
+  --d: calc(4s + var(--r) * 5s);
+  top: calc(42% + var(--y) * 0.5);
+  width: 5px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffeaa3;
+  box-shadow: 0 0 12px 4px rgba(255, 226, 130, 0.55);
+  animation: firefly var(--d) ease-in-out infinite;
+  animation-delay: calc(var(--t) * var(--d));
+}
+
+@keyframes firefly {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(22px, -34px, 0);
+  }
+}
+
+.meteors i {
+  --d: calc(7s + var(--r) * 9s);
+  top: calc(var(--y) * 0.3);
+  width: 150px;
+  height: 2px;
+  background: linear-gradient(90deg, #fff8e6, transparent);
+  opacity: 0;
+  animation: meteor var(--d) ease-in infinite;
+  animation-delay: calc(var(--t) * var(--d));
+}
+
+@keyframes meteor {
+  0%,
+  86% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(200px);
+  }
+  89% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(-460px);
+  }
+}
