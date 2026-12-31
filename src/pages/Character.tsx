@@ -11,6 +11,7 @@ import {
 } from '../api/queries';
 import type { Trait } from '../api/types';
 import { BBCode } from '../bbcode/Render';
+import { useVisit } from '../history/useVisit';
 import { monthDay, roleLabel } from '../content/format';
 import { isSpoiler, visibleBySpoiler } from '../content/spoilers';
 import { useSettings } from '../settings/settings';
@@ -79,6 +80,8 @@ export function Character() {
     }
     return [...seen.entries()];
   }, [vaQuery.data, id]);
+
+  useVisit(`/c/${n}`, character?.name, 'character');
 
   if (isLoading) return <EntityLoading label="Opening the character file…" />;
   if ((error instanceof KanaError && error.status === 404) || (!isError && !character)) {
@@ -199,7 +202,7 @@ export function Character() {
               caret={quotes.length > 1}
             >
               <p style={{ fontFamily: 'var(--font-display)', fontSize: 16, lineHeight: 1.7 }}>
-                “<BBCode source={quote.quote} />”
+                “<BBCode inline source={quote.quote} />”
               </p>
             </Textbox>
           </div>

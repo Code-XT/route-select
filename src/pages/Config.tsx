@@ -1,3 +1,4 @@
+import { usePageTitle } from '../layout/usePageTitle';
 import { useState, type FormEvent } from 'react';
 import { DEFAULT_SETTINGS, useSettings, type Settings } from '../settings/settings';
 import { useSession } from '../session/SessionProvider';
@@ -79,6 +80,7 @@ function pct(n: number): string {
 export function Config() {
   const session = useSession();
   const [settings, update] = useSettings();
+  usePageTitle('Config');
 
   const [token, setToken] = useState('');
   const [showToken, setShowToken] = useState(false);

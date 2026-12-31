@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom';
 import { onThrottle } from '../api/kana';
 import { getHistory, type Visit } from '../history/history';
 import { useSettings } from '../settings/settings';
@@ -86,6 +86,7 @@ export function AppShell() {
       </main>
       <QuickMenu onLog={openLog} logOpen={logOpen} />
       <ToastHost />
+      <ScrollRestoration />
       <Dialog
         open={logOpen}
         onClose={() => setLogOpen(false)}

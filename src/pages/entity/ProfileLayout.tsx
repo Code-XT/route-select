@@ -14,6 +14,7 @@ export interface ProfileLayoutProps {
   kicker: string;
   name: string;
   original?: string | null;
+  /** Leave out for entities that never have a picture; `null` shows an empty frame. */
   image?: VndbImage | null;
   roleLine?: ReactNode;
   /** Entity id used by the "Wander from here" Free Time link. */
@@ -39,8 +40,10 @@ export function ProfileLayout({
   const present = (stats ?? []).filter((s) => s.value !== '');
   return (
     <div className={`wrap ${styles.page}`}>
-      <div className={styles.layout}>
-        <Cover image={image} alt={name} ratio="3/4" className={styles.portrait} />
+      <div className={image === undefined ? styles.plain : styles.layout}>
+        {image !== undefined && (
+          <Cover image={image} alt={name} ratio="3/4" full className={styles.portrait} />
+        )}
         <div className={styles.profile}>
           <div className={styles.kicker}>{kicker}</div>
           {original && original !== name && <div className={styles.jp}>{original}</div>}

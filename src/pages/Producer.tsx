@@ -4,17 +4,16 @@ import { KanaError } from '../api/kana';
 import { VN_CARD } from '../api/fields';
 import { getProducer, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
+import { useVisit } from '../history/useVisit';
 import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ExternalLinks, ProfileLayout } from './entity/ProfileLayout';
 import { LinkedGrid } from './entity/LinkedGrid';
 import styles from './entity/entity.module.css';
 
 const TYPE_LABELS: Record<string, string> = {
-  co: 'Co-producer',
-  in: 'In-house studio',
-  ng: 'Doujin group',
-  ig: 'Independent',
-  ip: 'Individual publisher',
+  co: 'Company',
+  in: 'Individual',
+  ng: 'Amateur group',
 };
 
 export function Producer() {
@@ -28,6 +27,8 @@ export function Producer() {
     enabled: n.length > 0,
     staleTime: 30 * 60 * 1000,
   });
+
+  useVisit(`/p/${n}`, producer?.name, 'producer');
 
   if (isLoading) return <EntityLoading label="Opening the producer file…" />;
   if ((error instanceof KanaError && error.status === 404) || (!isError && !producer)) {
@@ -57,7 +58,6 @@ export function Producer() {
       kicker="PRODUCER"
       name={producer.name}
       original={producer.original}
-      image={null}
       roleLine={roleLine}
       wanderId={producer.id}
       after={

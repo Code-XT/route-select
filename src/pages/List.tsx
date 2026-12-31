@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { entityPath } from '../api/ids';
 import type { UlistEntry, UlistLabel } from '../api/types';
-import { formatDayMonth, formatDayMonthYear } from '../content/format';
-import { recordVisit } from '../history/history';
+import { formatDayMonth, formatDayMonthYear, voteText } from '../content/format';
+import { useVisit } from '../history/useVisit';
 import { useListEdit } from '../list/editContext';
 import { useList } from '../list/useList';
 import { useSession } from '../session/SessionProvider';
@@ -141,14 +141,7 @@ export function List() {
   const visitPath =
     activeId == null ? '/list' : `/list/${activeId}`;
 
-  useEffect(() => {
-    if (!ready) return;
-    recordVisit({
-      path: visitPath,
-      title: `List: ${activeLabelName}`,
-      kind: 'list',
-    });
-  }, [ready, visitPath, activeLabelName]);
+  useVisit(visitPath, ready ? `List: ${activeLabelName}` : null, 'list');
 
   if (session.status === 'checking') {
     return (
@@ -340,7 +333,7 @@ export function List() {
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 {entry.vote != null && (
-                  <span className={styles.vote}>{Math.round(entry.vote / 10)}</span>
+                  <span className={styles.vote}>{voteText(entry.vote)}</span>
                 )}
               </article>
             );

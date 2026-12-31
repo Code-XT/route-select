@@ -14,9 +14,10 @@ import type {
   UlistEntry,
   Vn,
 } from '../api/types';
-import { lengthLabel, ratingText, yearOf } from '../content/format';
+import { lengthLabel, ratingText, voteText, yearOf } from '../content/format';
 import { platformFlag } from '../content/labels';
 import { recordVisit } from '../history/history';
+import { usePageTitle } from '../layout/usePageTitle';
 import { useList } from '../list/useList';
 import { useSession } from '../session/SessionProvider';
 import { Cover } from '../ui/Cover';
@@ -126,7 +127,7 @@ function badgeFor(entry: UlistEntry | undefined): string | undefined {
   if (!entry) return undefined;
   const label = (entry.labels.find((l) => l.id !== 7) ?? entry.labels[0])?.label;
   if (entry.vote != null) {
-    const v = Math.round(entry.vote / 10);
+    const v = voteText(entry.vote);
     return label ? `${label.toUpperCase()} · ${v}` : `★ ${v}`;
   }
   return label ? label.toUpperCase() : undefined;
@@ -581,7 +582,7 @@ export function Search() {
           const cur = parseSearchParams(prev);
           return toSearchParams({ ...cur, ...patch });
         },
-        { replace: true },
+        { replace: true, preventScrollReset: true },
       );
     },
     [setSp],
@@ -612,10 +613,11 @@ export function Search() {
     return qs ? `/search?${qs}` : '/search';
   }, [state]);
 
+  const searchTitle = state.q.trim() ? `Search: ${state.q.trim()}` : null;
+  usePageTitle(searchTitle ?? 'Search');
   useEffect(() => {
-    if (!state.q.trim()) return;
-    recordVisit({ path: pathWithParams, title: `Search: ${state.q}`, kind: 'search' });
-  }, [pathWithParams, state.q]);
+    if (searchTitle) recordVisit({ path: pathWithParams, title: searchTitle, kind: 'search' });
+  }, [pathWithParams, searchTitle]);
 
   const initialPage = state.page;
   const searchQuery = useInfiniteQuery({

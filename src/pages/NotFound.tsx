@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
+import { usePageTitle } from '../layout/usePageTitle';
 import { Textbox } from '../ui/Textbox';
 import styles from './NotFound.module.css';
 
 export function NotFound({ message }: { message?: string }) {
+  usePageTitle('Missing route');
   return (
     <div className={`wrap ${styles.page}`}>
       <div className={styles.code} aria-hidden="true">

@@ -4,7 +4,8 @@ import { KanaError } from '../api/kana';
 import { entityPath } from '../api/ids';
 import { getRelease, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
-import { minageLabel, platformFlag } from '../content/labels';
+import { useVisit } from '../history/useVisit';
+import { minageLabel, platformFlag, voicedLabel } from '../content/labels';
 import { Cover } from '../ui/Cover';
 import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ExternalLinks, ProfileLayout } from './entity/ProfileLayout';
@@ -54,6 +55,8 @@ export function Release() {
     staleTime: 30 * 60 * 1000,
   });
 
+  useVisit(`/r/${n}`, release?.title, 'release');
+
   if (isLoading) return <EntityLoading label="Opening the release file…" />;
   if ((error instanceof KanaError && error.status === 404) || (!isError && !release)) {
     return <NotFound />;
@@ -91,12 +94,7 @@ export function Release() {
     { label: 'ENGINE', value: release.engine ?? '' },
     {
       label: 'VOICED',
-      value:
-        release.voiced != null
-          ? Array.isArray(release.voiced)
-            ? release.voiced.join(', ')
-            : String(release.voiced)
-          : '',
+      value: voicedLabel(release.voiced),
     },
     { label: 'EDITION', value: flags.join(' · ') },
   ].filter((f) => f.value !== '' && f.value !== '—');

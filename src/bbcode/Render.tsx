@@ -120,8 +120,16 @@ function renderNodes(nodes: BbNode[]): ReactNode[] {
   return nodes.map((n, i) => renderNode(n, i));
 }
 
-export function BBCode({ source }: { source: string | null | undefined }) {
+/** `inline` renders into a span, for one-line text that sits inside a paragraph. */
+export function BBCode({
+  source,
+  inline,
+}: {
+  source: string | null | undefined;
+  inline?: boolean;
+}) {
   if (!source) return null;
   const nodes = parseBBCode(source);
+  if (inline) return <span>{renderNodes(nodes)}</span>;
   return <div className={styles.root}>{renderNodes(nodes)}</div>;
 }

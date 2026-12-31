@@ -4,6 +4,8 @@ import { KanaError } from '../api/kana';
 import { VN_CARD } from '../api/fields';
 import { getTag, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
+import { tagCategoryLabel } from '../content/labels';
+import { useVisit } from '../history/useVisit';
 import { useSettings } from '../settings/settings';
 import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ProfileLayout } from './entity/ProfileLayout';
@@ -23,6 +25,8 @@ export function Tag() {
     staleTime: 30 * 60 * 1000,
   });
 
+  useVisit(`/g/${n}`, tag?.name, 'tag');
+
   if (isLoading) return <EntityLoading label="Opening the tag file…" />;
   if ((error instanceof KanaError && error.status === 404) || (!isError && !tag)) {
     return <NotFound />;
@@ -37,16 +41,13 @@ export function Tag() {
     );
   }
 
-  const source = tag.id.replace(/^g/, '');
-
   return (
     <ProfileLayout
       kicker="TAG"
       name={tag.name}
-      image={null}
       roleLine={
         <>
-          {tag.category && <span>{tag.category}</span>}
+          {tag.category && <span>{tagCategoryLabel(tag.category)}</span>}
           {tag.category && tag.aliases && tag.aliases.length > 0 && ' · '}
           {tag.aliases && tag.aliases.length > 0 && (
             <span>Also known as {tag.aliases.join(', ')}</span>
@@ -55,8 +56,7 @@ export function Tag() {
       }
       wanderId={tag.id}
       stats={[
-        { label: 'CATEGORY', value: tag.category ?? '' },
-        { label: 'VNS TAGGED', value: tag.vn_count != null ? String(tag.vn_count) : '' },
+        { label: 'VNS TAGGED', value: tag.vn_count != null ? tag.vn_count.toLocaleString('en-US') : '' },
       ]}
       after={
         <section className={styles.section} aria-label="Tagged visual novels">
@@ -75,9 +75,6 @@ export function Tag() {
               { label: 'Title', sort: 'title', reverse: false },
             ]}
           />
-          <p className="muted" style={{ fontSize: 12, marginTop: 12 }}>
-            Tag id: {source}
-          </p>
         </section>
       }
     >

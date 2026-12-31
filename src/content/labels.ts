@@ -70,3 +70,28 @@ export function staffRoleLabel(role: string): string {
   const key = role.toLowerCase();
   return STAFF_ROLE_LABELS[key] ?? key.replace(/_/g, ' ');
 }
+
+/** "ja" -> "Japanese"; codes the browser doesn't know are shown as they are. */
+export function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+const TAG_CATEGORIES: Record<string, string> = {
+  cont: 'Content',
+  ero: 'Sexual content',
+  tech: 'Technical',
+};
+
+export function tagCategoryLabel(code: string): string {
+  return TAG_CATEGORIES[code] ?? code;
+}
+
+const VOICED = ['', 'Not voiced', 'Ero scenes only', 'Partially', 'Fully'];
+
+export function voicedLabel(voiced?: number | null): string {
+  return voiced == null ? '' : (VOICED[voiced] ?? '');
+}

@@ -4,7 +4,7 @@ import type { Filter, Vn } from '../api/types';
 import { endingName, listEndings, unlockEnding, type Ending } from '../discover/endings';
 import { randomVn } from '../discover/random';
 import { loadRun } from '../discover/runs';
-import { recordVisit } from '../history/history';
+import { useVisit } from '../history/useVisit';
 import { useSettings } from '../settings/settings';
 import { Cover } from '../ui/Cover';
 import { Section } from '../ui/Section';
@@ -38,9 +38,7 @@ export function Discover() {
   const timerRef = useRef<number | null>(null);
   const resumable = loadRun();
 
-  useEffect(() => {
-    recordVisit({ path: '/discover', title: 'Discover', kind: 'page' });
-  }, []);
+  useVisit('/discover', 'Discover', 'page');
 
   useEffect(() => {
     return () => {

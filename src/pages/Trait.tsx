@@ -4,6 +4,7 @@ import { KanaError } from '../api/kana';
 import { CHAR_CARD } from '../api/fields';
 import { getTrait, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
+import { useVisit } from '../history/useVisit';
 import { useSettings } from '../settings/settings';
 import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ProfileLayout } from './entity/ProfileLayout';
@@ -23,6 +24,8 @@ export function Trait() {
     staleTime: 30 * 60 * 1000,
   });
 
+  useVisit(`/i/${n}`, trait?.name, 'trait');
+
   if (isLoading) return <EntityLoading label="Opening the trait file…" />;
   if ((error instanceof KanaError && error.status === 404) || (!isError && !trait)) {
     return <NotFound />;
@@ -41,7 +44,6 @@ export function Trait() {
     <ProfileLayout
       kicker="TRAIT"
       name={trait.name}
-      image={null}
       roleLine={
         <>
           {trait.group_name && <span>{trait.group_name}</span>}

@@ -4,6 +4,8 @@ import { KanaError } from '../api/kana';
 import { CHAR_CARD, VN_CARD } from '../api/fields';
 import { getStaff, qk } from '../api/queries';
 import { BBCode } from '../bbcode/Render';
+import { languageName } from '../content/labels';
+import { useVisit } from '../history/useVisit';
 import { NotFound } from './NotFound';
 import { EntityError, EntityLoading, ExternalLinks, ProfileLayout } from './entity/ProfileLayout';
 import { LinkedGrid } from './entity/LinkedGrid';
@@ -20,6 +22,8 @@ export function Staff() {
     enabled: n.length > 0,
     staleTime: 30 * 60 * 1000,
   });
+
+  useVisit(`/s/${n}`, staff?.name, 'staff');
 
   if (isLoading) return <EntityLoading label="Opening the staff file…" />;
   if ((error instanceof KanaError && error.status === 404) || (!isError && !staff)) {
@@ -41,7 +45,7 @@ export function Staff() {
 
   const roleLine = (
     <>
-      {staff.lang && <span>Writes in {staff.lang.toUpperCase()}</span>}
+      {staff.lang && <span>{languageName(staff.lang)}</span>}
       {staff.lang && aliasNames.length > 0 && ' · '}
       {aliasNames.length > 0 && <span>Also known as {aliasNames.join(', ')}</span>}
     </>
@@ -52,7 +56,6 @@ export function Staff() {
       kicker="STAFF"
       name={staff.name}
       original={staff.original}
-      image={null}
       roleLine={roleLine}
       wanderId={staff.id}
       after={

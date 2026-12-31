@@ -67,3 +67,8 @@ export function roleLabel(role?: string | null): string {
   if (!role) return '';
   return ROLE_LABELS[role] ?? role;
 }
+
+/** A 10–100 vote on the 1–10 scale, keeping half points such as 7.5. */
+export function voteText(vote: number): string {
+  return String(Math.round(vote) / 10);
+}

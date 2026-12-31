@@ -31,9 +31,10 @@ export function recordVisit(visit: { path: string; title: string; kind: string }
   const existing = getHistory();
   const at = Date.now();
   let next: Visit[];
-  if (existing.length > 0 && existing[0].path === visit.path) {
-    // Consecutive identical paths collapse into one, keeping newest-first order.
-    next = [{ ...existing[0], title: visit.title, kind: visit.kind, at }, ...existing.slice(1)];
+  const last = existing[0];
+  if (last && (last.path === visit.path || (last.kind === 'search' && visit.kind === 'search'))) {
+    // Repeats collapse into one line, and so does a search refined as it is typed.
+    next = [{ ...visit, at }, ...existing.slice(1)];
   } else {
     next = [{ ...visit, at }, ...existing];
   }

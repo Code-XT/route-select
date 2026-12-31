@@ -24,6 +24,12 @@ describe('history', () => {
     expect(getHistory().map((h) => h.path)).toEqual(['/v/1', '/v/2', '/v/1']);
   });
 
+  it('folds a search refined as it is typed into one line', () => {
+    recordVisit({ path: '/search?q=sum', title: 'Search: sum', kind: 'search' });
+    recordVisit({ path: '/search?q=summer', title: 'Search: summer', kind: 'search' });
+    expect(getHistory().map((h) => h.path)).toEqual(['/search?q=summer']);
+  });
+
   it('survives malformed storage', () => {
     localStorage.setItem(HISTORY_KEY, 'nope');
     expect(getHistory()).toEqual([]);
