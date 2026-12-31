@@ -120,9 +120,11 @@ export function listEndings(): Ending[] {
   return readAll();
 }
 
-/** Record a newly unlocked ending. Numbers increase sequentially and persist locally. */
+/** Record an ending, numbered in order. A VN keeps the card it first unlocked. */
 export function unlockEnding(input: Omit<Ending, 'no' | 'at'>): Ending {
   const existing = readAll();
+  const known = existing.find((e) => e.vnId === input.vnId);
+  if (known) return known;
   const no = existing.reduce((max, e) => Math.max(max, e.no), 0) + 1;
   const ending: Ending = { ...input, no, at: Date.now() };
   writeAll([...existing, ending]);

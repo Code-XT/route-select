@@ -48,6 +48,13 @@ describe('unlockEnding', () => {
     expect(raw).toHaveLength(2);
   });
 
+  it('keeps one card per visual novel', () => {
+    const input = { name: 'A', vnId: 'v17', title: 'Ever17', image: null, via: 'route' as const };
+    const first = unlockEnding(input);
+    expect(unlockEnding({ ...input, via: 'roll' })).toEqual(first);
+    expect(listEndings()).toHaveLength(1);
+  });
+
   it('continues numbering from the stored list and ignores corrupt data', () => {
     localStorage.setItem(ENDINGS_KEY, 'not json');
     expect(listEndings()).toEqual([]);
