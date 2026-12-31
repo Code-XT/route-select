@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS, useSettings, type Settings } from '../settings/settin
 import { useSession } from '../session/SessionProvider';
 import { applyRemember, readStoredToken, type Session } from '../session/session';
 import { rewriteSavedCache } from '../queryClient';
+import { TipLink } from '../ui/TipLink';
 import styles from './Config.module.css';
 
 interface Preset {
@@ -411,6 +412,9 @@ export function Config() {
         </p>
       </section>
 
+      <TipLink className={styles.hint} before="Route Select is free, with no ads. If it found you a good read, you can">
+        leave a tip
+      </TipLink>
       <p className={styles.hint}>
         Page visits are counted anonymously and without cookies, so we know what gets used. Your
         searches, filters, list and account are never part of that.

@@ -15,6 +15,7 @@ import { useSettings } from '../../settings/settings';
 import { Chip } from '../../ui/Chip';
 import { Cover } from '../../ui/Cover';
 import { Textbox } from '../../ui/Textbox';
+import { TipLink } from '../../ui/TipLink';
 import styles from './route.module.css';
 
 export interface EndingScreenProps {
@@ -218,6 +219,9 @@ export function EndingScreen({
               </button>
             )}
           </div>
+          <TipLink className={styles.tip} before="Liked this ending?">
+            Leave a tip
+          </TipLink>
         </div>
       </div>
     </article>
