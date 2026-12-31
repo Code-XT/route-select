@@ -1,11 +1,12 @@
 import { useEffect, useState, type ImgHTMLAttributes } from 'react';
 
-const RETRY_MS = 1200;
+/** Waits before each new try; the random share keeps a page's covers from retrying in step. */
+const RETRY_MS = [900, 2500, 6000];
 
 /**
  * An `<img>` for VNDB's image server, which refuses connections when a page
- * asks for many files at once. It tries once more after a pause, then shows
- * the alt text on the frame instead of the browser's broken-image icon.
+ * asks for many files at once. It tries a few more times, then shows the alt
+ * text on the frame instead of the browser's broken-image icon.
  */
 export function SafeImage({
   src,
@@ -22,18 +23,18 @@ export function SafeImage({
   }, [src]);
 
   useEffect(() => {
-    if (!failed || tries > 0) return;
+    if (!failed || tries >= RETRY_MS.length) return;
     const id = window.setTimeout(() => {
-      setTries(1);
+      setTries(tries + 1);
       setFailed(false);
-    }, RETRY_MS);
+    }, RETRY_MS[tries] * (0.6 + Math.random() * 0.8));
     return () => window.clearTimeout(id);
   }, [failed, tries]);
 
   if (failed) {
     return (
       <span className="img-fallback" role={alt ? 'img' : undefined} aria-label={alt || undefined}>
-        {tries > 0 ? alt : ''}
+        {tries >= RETRY_MS.length ? alt : ''}
       </span>
     );
   }
