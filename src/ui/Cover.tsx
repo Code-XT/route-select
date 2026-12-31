@@ -51,7 +51,24 @@ export function Cover({
   if (!usable) {
     content = <div className={styles.empty} aria-label={alt} role="img" />;
   } else if (policy === 'show') {
-    content = <SafeImage className={styles.media} src={usable.url} alt={alt} />;
+    content = (
+      <SafeImage
+        className={styles.media}
+        src={usable.url}
+        alt={alt}
+        // The big cover at the top of a page is what the reader is waiting for.
+        {...(full
+          ? {
+              loading: 'eager',
+              fetchPriority: 'high',
+              // Usually already here from the card that was clicked.
+              style: image?.thumbnail
+                ? { background: `center / cover url(${JSON.stringify(image.thumbnail)})` }
+                : undefined,
+            }
+          : {})}
+      />
+    );
   } else if (policy === 'blur') {
     content = (
       <>
