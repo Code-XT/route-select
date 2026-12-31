@@ -6,7 +6,7 @@ import styles from './vn.module.css';
 export function Story({ vn }: { vn: Vn }) {
   return (
     <section id="story" aria-label="Story">
-      <Textbox name="Story" caret={Boolean(vn.description)} className={styles.story}>
+      <Textbox name="Story" className={styles.story}>
         {vn.description ? (
           <BBCode source={vn.description} />
         ) : (

@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { entityPath } from '../../api/ids';
@@ -7,6 +7,8 @@ import { minageLabel, platformFlag } from '../../content/labels';
 import { Section } from '../../ui/Section';
 import { useInView } from './useInView';
 import styles from './vn.module.css';
+
+const COLLAPSED_COUNT = 8;
 
 function producerRoles(producer: { developer?: boolean; publisher?: boolean }): string {
   const roles: string[] = [];
@@ -24,7 +26,9 @@ export function Releases({ vnId }: { vnId: string }) {
     staleTime: 30 * 60 * 1000,
   });
 
+  const [expanded, setExpanded] = useState(false);
   const releases = data?.results ?? [];
+  const shown = expanded ? releases : releases.slice(0, COLLAPSED_COUNT);
 
   return (
     <section id="releases" aria-label="Releases" ref={ref}>
@@ -54,7 +58,7 @@ export function Releases({ vnId }: { vnId: string }) {
               </tr>
             </thead>
             <tbody>
-              {releases.map((r) => {
+              {shown.map((r) => {
                 const langs = r.languages ?? [];
                 const mainLang = langs.find((l) => l.main) ?? langs[0];
                 const flags = [
@@ -102,6 +106,15 @@ export function Releases({ vnId }: { vnId: string }) {
               })}
             </tbody>
           </table>
+          {releases.length > COLLAPSED_COUNT && (
+            <button
+              type="button"
+              className={`btn small ${styles.moreRows}`}
+              onClick={() => setExpanded((e) => !e)}
+            >
+              {expanded ? 'Show fewer releases' : `Show all ${releases.length} releases`}
+            </button>
+          )}
         </div>
       )}
     </section>

@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { KanaError } from '../api/kana';
@@ -6,7 +5,7 @@ import { getVn, qk } from '../api/queries';
 import { useListEdit } from '../list/editContext';
 import { useList } from '../list/useList';
 import { useSession } from '../session/SessionProvider';
-import { recordVisit } from '../history/history';
+import { useVisit } from '../history/useVisit';
 import { Textbox } from '../ui/Textbox';
 import { NotFound } from './NotFound';
 import { CharacterSelect } from './vn/CharacterSelect';
@@ -37,10 +36,7 @@ export function Vn() {
     staleTime: 30 * 60 * 1000,
   });
 
-  useEffect(() => {
-    if (!vn) return;
-    recordVisit({ path: `/v/${n}`, title: vn.title, kind: 'vn' });
-  }, [vn, n]);
+  useVisit(`/v/${n}`, vn?.title, 'vn');
 
   if (isLoading) {
     return (
@@ -101,9 +97,9 @@ export function Vn() {
         <CharacterSelect vnId={vn.id} />
         <Gallery screenshots={screenshots} />
         <RouteMap relations={relations} />
-        <Releases vnId={vn.id} />
+        <Releases key={`r-${vn.id}`} vnId={vn.id} />
         <StaffList vn={vn} />
-        <Quotes vnId={vn.id} />
+        <Quotes key={`q-${vn.id}`} vnId={vn.id} />
       </div>
 
     </article>

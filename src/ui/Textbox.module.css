@@ -14,8 +14,10 @@
 }
 
 .caret {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
   color: var(--gold);
-  margin-left: 6px;
   display: inline-block;
   animation: bob 1s infinite;
   font-size: 12px;

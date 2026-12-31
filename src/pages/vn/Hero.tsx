@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { entityPath } from '../../api/ids';
 import type { UlistEntry, Vn } from '../../api/types';
-import { lengthLabel, ratingText, yearOf } from '../../content/format';
+import { lengthLabel, ratingText, voteText, yearOf } from '../../content/format';
 import { imagePolicy } from '../../content/imagePolicy';
 import { useSettings } from '../../settings/settings';
 import { Cover } from '../../ui/Cover';
@@ -88,7 +88,7 @@ export function VnHero({
       )}
 
       <div className={styles.heroInner}>
-        <Cover image={vn.image} alt={vn.title} ratio="3/4" tilt className={styles.cover} />
+        <Cover image={vn.image} alt={vn.title} ratio="3/4" full tilt className={styles.cover} />
         <div className={styles.titleBlock}>
           {originalTitle && originalTitle !== vn.title && (
             <div className={styles.jp}>{originalTitle}</div>
@@ -138,7 +138,7 @@ export function VnHero({
                 <span>On your list</span>
                 {mainLabel && <span className={styles.pillLab}>{mainLabel}</span>}
                 {entry.vote != null && (
-                  <span className={styles.pillStars}>★ {Math.round(entry.vote / 10)}</span>
+                  <span className={styles.pillStars}>★ {voteText(entry.vote)}</span>
                 )}
                 <button type="button" className={styles.pillAction} onClick={onEdit}>
                   Edit
