@@ -46,3 +46,13 @@ export function recordVisit(visit: { path: string; title: string; kind: string }
   }
   return next;
 }
+
+/** Drops one kind of page from the backlog; list pages carry private label names. */
+export function forgetVisits(kind: string): void {
+  try {
+    const kept = getHistory().filter((v) => v.kind !== kind);
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(kept));
+  } catch {
+    // ignore storage errors
+  }
+}

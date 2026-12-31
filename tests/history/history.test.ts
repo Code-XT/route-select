@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { HISTORY_KEY, getHistory, recordVisit } from '../../src/history/history';
+import { HISTORY_KEY, forgetVisits, getHistory, recordVisit } from '../../src/history/history';
 
 describe('history', () => {
   beforeEach(() => {
@@ -28,6 +28,13 @@ describe('history', () => {
     recordVisit({ path: '/search?q=sum', title: 'Search: sum', kind: 'search' });
     recordVisit({ path: '/search?q=summer', title: 'Search: summer', kind: 'search' });
     expect(getHistory().map((h) => h.path)).toEqual(['/search?q=summer']);
+  });
+
+  it('forgets one kind of page', () => {
+    recordVisit({ path: '/list/12', title: 'List: Rainy days', kind: 'list' });
+    recordVisit({ path: '/v/1', title: 'A', kind: 'vn' });
+    forgetVisits('list');
+    expect(getHistory().map((h) => h.path)).toEqual(['/v/1']);
   });
 
   it('survives malformed storage', () => {

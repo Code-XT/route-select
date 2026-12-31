@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { forgetVisits } from '../history/history';
 import { forgetPrivateData } from '../queryClient';
 import {
   connect as sessionConnect,
@@ -12,6 +13,7 @@ import {
 function sessionDisconnect(): void {
   endSession();
   forgetPrivateData();
+  forgetVisits('list');
 }
 
 export interface SessionContextValue extends Session {
