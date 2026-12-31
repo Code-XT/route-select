@@ -1,20 +1,20 @@
 import { Link } from 'react-router-dom';
 import { usePageTitle } from '../layout/usePageTitle';
+import { Scene } from '../scene/Scene';
+import { LOST_SCENE } from '../scene/sceneState';
 import { Textbox } from '../ui/Textbox';
 import styles from './NotFound.module.css';
 
 export function NotFound({ message }: { message?: string }) {
   usePageTitle('Missing route');
   return (
-    <div className={`wrap ${styles.page}`}>
-      <div className={styles.code} aria-hidden="true">
-        404
-      </div>
+    <div className={styles.page}>
+      <Scene {...LOST_SCENE} />
       <Textbox name="Yuzu" className={styles.box}>
-        <h1 className={styles.title}>This route doesn&apos;t exist… yet.</h1>
+        <h1 className={styles.title}>This route doesn&apos;t exist.</h1>
         <p className={styles.text}>
           {message ??
-            "We flipped ahead in the script and found a blank page. Maybe the id has a typo, or maybe this branch was never written."}
+            "The last train left and this stop isn't on the map. Check the address for a typo, or search for the page by name."}
         </p>
         <div className={styles.actions}>
           <Link to="/" className="btn main">

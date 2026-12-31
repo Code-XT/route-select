@@ -2,10 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Filter, Vn } from '../api/types';
 import { endingName, listEndings, unlockEnding, type Ending } from '../discover/endings';
+import { routeScript } from '../discover/routeScript';
 import { randomVn } from '../discover/random';
 import { loadRun } from '../discover/runs';
 import { useVisit } from '../history/useVisit';
+import { Scene } from '../scene/Scene';
+import { DEFAULT_SCENE } from '../scene/sceneState';
 import { useSettings } from '../settings/settings';
+import { ChoiceRibbon } from '../ui/ChoiceRibbon';
 import { Cover } from '../ui/Cover';
 import { Section } from '../ui/Section';
 import { Textbox } from '../ui/Textbox';
@@ -133,7 +137,7 @@ export function Discover() {
           <p>
             One button, one random page from the whole database. Filters are optional:
             &quot;has screenshots&quot;, &quot;at least 50 votes&quot;, &quot;released&quot;.
-            No trail, no history — just spin and go.
+            No questions asked, just spin and go.
           </p>
           <div className={styles.go}>Roll →</div>
         </button>
@@ -190,22 +194,20 @@ export function Discover() {
         </section>
       )}
 
-      <div className={styles.mini} aria-label="Yuzu preview">
-        <div className={styles.miniBg} />
-        <div className={styles.miniChoices} aria-hidden="true">
-          <div className={styles.miniChoice}>Wreck me. I want to cry on a Tuesday.</div>
-          <div className={styles.miniChoice}>Something warm. Nobody dies.</div>
-          <div className={styles.miniChoice}>Make my head hurt.</div>
+      <section className={styles.mini} aria-label="Start with a mood">
+        <Scene {...DEFAULT_SCENE} />
+        <div className={styles.miniChoices}>
+          <ChoiceRibbon
+            choices={routeScript[0].choices.slice(0, 5)}
+            onPick={(choice) => navigate('/discover/route', { state: { opening: choice.key } })}
+          />
         </div>
         <div className={styles.miniText}>
-          <Textbox name="Yuzu" caret>
-            <p>
-              Okay, length doesn&apos;t scare you, noted. Now the important part. What
-              kind of night is it?
-            </p>
+          <Textbox name="Yuzu">
+            <p>What kind of night is it? Pick one and we&apos;ve already started.</p>
           </Textbox>
         </div>
-      </div>
+      </section>
 
       <section className={styles.endings} aria-label="Endings gallery">
         <Section kicker="ENDINGS" title="Endings you've unlocked" />

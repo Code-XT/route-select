@@ -29,13 +29,13 @@ describe('NotFound and RouteErrorBoundary', () => {
       { initialEntries: ['/'] },
     );
     render(<RouterProvider router={router} />);
-    expect(screen.getByText("This route doesn't exist… yet.")).toBeInTheDocument();
+    expect(screen.getByText("This route doesn't exist.")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Back to title screen/i })).toHaveAttribute('href', '/');
   });
 
   it('renders NotFound when a route throws KanaError 404', () => {
     renderWithError(new KanaError(404, 'missing'));
-    expect(screen.getByText("This route doesn't exist… yet.")).toBeInTheDocument();
+    expect(screen.getByText("This route doesn't exist.")).toBeInTheDocument();
   });
 
   it('renders a retry Textbox for non-404 errors', () => {

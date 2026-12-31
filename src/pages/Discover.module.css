@@ -147,48 +147,27 @@
 .mini {
   margin-top: 30px;
   position: relative;
+  isolation: isolate;
   min-height: 300px;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid #2f2756;
 }
 
-.miniBg {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #2a2150, #6a4378 60%, #c7788a);
-  filter: brightness(0.75);
+.mini > [data-time] {
+  --lift: 120px;
 }
 
 .miniChoices {
   position: relative;
   z-index: 1;
-  margin: 22px auto 0;
-  width: min(440px, calc(100% - 32px));
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.miniChoice {
-  text-align: center;
-  padding: 9px;
-  font-size: 14px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(19, 15, 38, 0.85) 20%,
-    rgba(19, 15, 38, 0.85) 80%,
-    transparent
-  );
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  padding: 28px 16px 0;
 }
 
 .miniText {
   position: relative;
   z-index: 1;
-  margin: 46px 24px 20px;
+  margin: 40px 24px 20px;
 }
 
 .miniText p {

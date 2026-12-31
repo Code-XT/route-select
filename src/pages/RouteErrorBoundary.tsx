@@ -1,5 +1,7 @@
 import { Link, isRouteErrorResponse, useRouteError } from 'react-router-dom';
 import { KanaError } from '../api/kana';
+import { Scene } from '../scene/Scene';
+import { LOST_SCENE } from '../scene/sceneState';
 import { Textbox } from '../ui/Textbox';
 import { NotFound } from './NotFound';
 import styles from './NotFound.module.css';
@@ -25,8 +27,8 @@ export function RouteErrorBoundary() {
           : '';
 
   return (
-    <div className={`wrap ${styles.page}`} role="alert">
-      <div className={styles.code}>ERROR</div>
+    <div className={styles.page} role="alert">
+      <Scene {...LOST_SCENE} />
       <Textbox name="Yuzu" className={styles.box}>
         <h1 className={styles.title}>Something broke the fourth wall.</h1>
         <p className={styles.text}>

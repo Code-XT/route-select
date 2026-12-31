@@ -156,18 +156,27 @@ export function List() {
   if (!ready) {
     return (
       <div className={`wrap ${styles.state}`}>
+        <h1 className={styles.guestTitle}>Load Game</h1>
         <Textbox name="Yuzu">
           <p>
             {session.status === 'ready'
               ? "That token can't read your list. Make one with the listread permission and connect it in Config."
               : "Your save file lives on VNDB. Connect your VNDB account in Config and I'll load your list for you."}
           </p>
-          <p>
+          <p className={styles.guestAction}>
             <Link className="btn main" to="/config">
               Connect your VNDB account
             </Link>
           </p>
         </Textbox>
+        <div className={`${styles.slots} ${styles.ghosts}`} aria-hidden="true">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className={styles.ghost}>
+              <b>{String(i + 1).padStart(2, '0')}</b>
+              <span>No data</span>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

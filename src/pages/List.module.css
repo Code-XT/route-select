@@ -283,3 +283,34 @@
     padding-right: 32px;
   }
 }
+
+.guestTitle {
+  font-family: var(--font-display);
+  font-size: 44px;
+  margin-bottom: 20px;
+}
+
+.guestAction {
+  margin-top: 14px;
+}
+
+.ghosts {
+  margin-top: 26px;
+}
+
+.ghost {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 104px;
+  padding: 0 22px;
+  border: 1px dashed var(--border-hard);
+  border-radius: 12px;
+  color: #a298c4;
+  font-family: var(--font-display);
+}
+
+.ghost b {
+  font-size: 26px;
+  color: var(--border-hard);
+}
