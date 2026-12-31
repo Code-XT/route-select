@@ -6,11 +6,14 @@ import type { Quote } from '../api/types';
 import { formatDayMonth, lengthLabel } from '../content/format';
 import { randomQuote } from '../discover/random';
 import { recordVisit } from '../history/history';
+import { usePageTitle } from '../layout/usePageTitle';
 import { useList } from '../list/useList';
 import { entityPath } from '../api/ids';
+import { Scene } from '../scene/Scene';
+import { sceneForDate } from '../scene/sceneState';
 import { useSession } from '../session/SessionProvider';
 import { Cover } from '../ui/Cover';
-import { Petals } from '../ui/Petals';
+import { CardSkeletons } from '../ui/CardSkeletons';
 import { Section } from '../ui/Section';
 import { Textbox } from '../ui/Textbox';
 import { VnCard } from '../ui/VnCard';
@@ -29,14 +32,14 @@ const SHELVES: { kind: ShelfKind; kicker: string; title: string; action: string;
     kicker: 'HIDDEN GEMS',
     title: 'Loved, but by few',
     action: 'more →',
-    to: '/search?type=vn&sort=rating',
+    to: '/search?sort=rating&vmin=30&vmax=300',
   },
   {
     kind: 'top',
     kicker: 'TOP RATED',
     title: 'The canon',
     action: 'full ranking →',
-    to: '/search?type=vn&sort=rating',
+    to: '/search?sort=rating&vmin=500',
   },
 ];
 
@@ -59,9 +62,7 @@ function Shelf({ kind, kicker, title, action, to }: (typeof SHELVES)[number]) {
         }
       />
       {isLoading ? (
-        <p className="muted" style={{ fontSize: 13 }}>
-          Opening the shelf…
-        </p>
+        <CardSkeletons label="Opening the shelf…" />
       ) : isError ? (
         <p className="muted" style={{ fontSize: 13 }}>
           That shelf wouldn&apos;t open. VNDB may be resting.
@@ -240,7 +241,9 @@ export function Home() {
   const session = useSession();
   const list = useList();
   const [query, setQuery] = useState('');
+  const [scene] = useState(() => sceneForDate(new Date()));
 
+  usePageTitle(null);
   useEffect(() => {
     recordVisit({ path: '/', title: 'Home', kind: 'page' });
   }, []);
@@ -254,15 +257,15 @@ export function Home() {
   const savesLabel =
     session.status === 'ready' && session.canRead
       ? list.isLoading
-        ? 'YOUR LIST'
-        : `YOUR LIST · ${list.entries.length} SAVES`
-      : 'YOUR LIST';
+        ? 'Your VNDB list'
+        : `Your list, ${list.entries.length} saves`
+      : 'Your VNDB list';
 
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <div className={styles.sky} />
-        <Petals />
+        <Scene {...scene} />
+        <div className={styles.scrim} />
         <div className={styles.logo}>
           <div className={styles.jp}>ルート選択</div>
           <h1>
@@ -272,20 +275,20 @@ export function Home() {
           </h1>
         </div>
         <nav className={styles.menu} aria-label="Title menu">
+          <Link to="/discover/route">
+            New Game<small>Five questions, one ending</small>
+          </Link>
           <Link to="/search">
-            Search<small>EVERY VN, CHARACTER, CREATOR</small>
+            Search<small>Every VN, character and creator</small>
           </Link>
           <Link to="/list">
             Load<small>{savesLabel}</small>
           </Link>
-          <Link to="/discover/route">
-            New Game<small>LET YUZU PICK YOUR NEXT ONE</small>
-          </Link>
           <Link to="/discover/free">
-            Free Time<small>FOLLOW THREADS · RESUME YOUR TRAIL</small>
+            Free Time<small>Wander from one VN to the next</small>
           </Link>
           <Link to="/config">
-            Config<small>TOKEN · CONTENT FILTERS</small>
+            Config<small>Account, spoilers, text speed</small>
           </Link>
         </nav>
         <div className={styles.search}>
@@ -301,7 +304,7 @@ export function Home() {
               />
             </form>
             <div className={styles.hint}>
-              <kbd>/</kbd> from anywhere · press Enter for the full search
+              Press <kbd>/</kbd> to search from any page
             </div>
           </Textbox>
         </div>

@@ -1,0 +1,27 @@
+.row {
+  display: flex;
+  gap: 20px;
+  overflow: hidden;
+}
+
+.card {
+  flex: 0 0 150px;
+}
+
+.card div {
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  background: var(--plum);
+}
+
+.card i {
+  display: block;
+  height: 11px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: var(--plum);
+}
+
+.card i:last-child {
+  width: 55%;
+}
