@@ -23,6 +23,8 @@ const BUILTIN_LABELS: UlistLabel[] = [
 ];
 
 const BUILTIN_IDS = new Set(BUILTIN_LABELS.map((l) => l.id));
+/** Playing, Finished, Stalled and Dropped replace each other, as they do on vndb.org. */
+const STATUS_IDS = new Set([1, 2, 3, 4]);
 const VOTES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 function labelOptions(apiLabels: UlistLabel[]): UlistLabel[] {
@@ -53,7 +55,7 @@ function EditEntryDialogInner({ vn, entry, onClose }: EditEntryDialogProps) {
       ...d,
       labels: d.labels.includes(id)
         ? d.labels.filter((x) => x !== id)
-        : [...d.labels, id],
+        : [...d.labels.filter((x) => !(STATUS_IDS.has(id) && STATUS_IDS.has(x))), id],
     }));
   }
 
