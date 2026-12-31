@@ -12,44 +12,56 @@ import { AppShell } from './layout/AppShell';
 import { NotFound } from './pages/NotFound';
 import { RouteErrorBoundary } from './pages/RouteErrorBoundary';
 import { Home } from './pages/Home';
-import { Search } from './pages/Search';
-import { Vn } from './pages/Vn';
-import { Character } from './pages/Character';
-import { Staff } from './pages/Staff';
-import { Producer } from './pages/Producer';
-import { Tag } from './pages/Tag';
-import { Trait } from './pages/Trait';
-import { Release } from './pages/Release';
-import { List } from './pages/List';
-import { Config } from './pages/Config';
-import { Discover } from './pages/Discover';
-import { Route } from './pages/Route';
-import { FreeTime } from './pages/FreeTime';
 import { ListEditProvider } from './pages/list/EditEntryProvider';
+
+/** Each page is its own download; the title screen comes with the app. */
+const page = {
+  Search: async () => ({ Component: (await import('./pages/Search')).Search }),
+  Vn: async () => ({ Component: (await import('./pages/Vn')).Vn }),
+  Character: async () => ({ Component: (await import('./pages/Character')).Character }),
+  Staff: async () => ({ Component: (await import('./pages/Staff')).Staff }),
+  Producer: async () => ({ Component: (await import('./pages/Producer')).Producer }),
+  Tag: async () => ({ Component: (await import('./pages/Tag')).Tag }),
+  Trait: async () => ({ Component: (await import('./pages/Trait')).Trait }),
+  Release: async () => ({ Component: (await import('./pages/Release')).Release }),
+  List: async () => ({ Component: (await import('./pages/List')).List }),
+  Config: async () => ({ Component: (await import('./pages/Config')).Config }),
+  Discover: async () => ({ Component: (await import('./pages/Discover')).Discover }),
+  Route: async () => ({ Component: (await import('./pages/Route')).Route }),
+  FreeTime: async () => ({ Component: (await import('./pages/FreeTime')).FreeTime }),
+};
+
+/** Fetches the other pages while the reader is still on the first one. */
+export function warmPages(): void {
+  // A failed download is retried by the router when the page is opened.
+  for (const load of Object.values(page)) void load().catch(() => undefined);
+}
 
 export const routes: RouteObject[] = [
   {
     element: <AppShell />,
     errorElement: <RouteErrorBoundary />,
+    // Blank for the moment a deep link needs to fetch its page.
+    HydrateFallback: () => null,
     children: [
       {
         errorElement: <RouteErrorBoundary />,
         children: [
           { path: '/', element: <Home /> },
-          { path: '/search', element: <Search /> },
-          { path: '/v/:n', element: <Vn /> },
-          { path: '/c/:n', element: <Character /> },
-          { path: '/s/:n', element: <Staff /> },
-          { path: '/p/:n', element: <Producer /> },
-          { path: '/g/:n', element: <Tag /> },
-          { path: '/i/:n', element: <Trait /> },
-          { path: '/r/:n', element: <Release /> },
-          { path: '/list', element: <List /> },
-          { path: '/list/:label', element: <List /> },
-          { path: '/discover', element: <Discover /> },
-          { path: '/discover/route', element: <Route /> },
-          { path: '/discover/free', element: <FreeTime /> },
-          { path: '/config', element: <Config /> },
+          { path: '/search', lazy: page.Search },
+          { path: '/v/:n', lazy: page.Vn },
+          { path: '/c/:n', lazy: page.Character },
+          { path: '/s/:n', lazy: page.Staff },
+          { path: '/p/:n', lazy: page.Producer },
+          { path: '/g/:n', lazy: page.Tag },
+          { path: '/i/:n', lazy: page.Trait },
+          { path: '/r/:n', lazy: page.Release },
+          { path: '/list', lazy: page.List },
+          { path: '/list/:label', lazy: page.List },
+          { path: '/discover', lazy: page.Discover },
+          { path: '/discover/route', lazy: page.Route },
+          { path: '/discover/free', lazy: page.FreeTime },
+          { path: '/config', lazy: page.Config },
           { path: '*', element: <NotFound /> },
         ],
       },
