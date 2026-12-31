@@ -36,6 +36,49 @@ function labelOptions(apiLabels: UlistLabel[]): UlistLabel[] {
   return [...builtins, ...customs];
 }
 
+function today(): string {
+  const d = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+function DateField({
+  label,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: string | null;
+  disabled: boolean;
+  onChange: (value: string | null) => void;
+}) {
+  return (
+    <div className={styles.dateField}>
+      <small>{label}</small>
+      <div className={styles.dateRow}>
+        <input
+          type="date"
+          aria-label={label}
+          value={value ?? ''}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value || null)}
+        />
+        {!value && !disabled && (
+          <button
+            type="button"
+            className={styles.today}
+            aria-label={`${label} today`}
+            onClick={() => onChange(today())}
+          >
+            Today
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function EditEntryDialogInner({ vn, entry, onClose }: EditEntryDialogProps) {
   const session = useSession();
   const list = useList();
@@ -197,34 +240,18 @@ function EditEntryDialogInner({ vn, entry, onClose }: EditEntryDialogProps) {
       <div className={styles.group}>
         <h6 className={styles.groupTitle}>Dates</h6>
         <div className={styles.dates}>
-          <label className={styles.dateField}>
-            <small>STARTED</small>
-            <input
-              type="text"
-              aria-label="Started"
-              placeholder="YYYY-MM-DD"
-              maxLength={10}
-              value={draft.started ?? ''}
-              disabled={!canWrite}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, started: e.target.value || null }))
-              }
-            />
-          </label>
-          <label className={styles.dateField}>
-            <small>FINISHED</small>
-            <input
-              type="text"
-              aria-label="Finished"
-              placeholder="YYYY-MM-DD"
-              maxLength={10}
-              value={draft.finished ?? ''}
-              disabled={!canWrite}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, finished: e.target.value || null }))
-              }
-            />
-          </label>
+          <DateField
+            label="Started"
+            value={draft.started}
+            disabled={!canWrite}
+            onChange={(started) => setDraft((d) => ({ ...d, started }))}
+          />
+          <DateField
+            label="Finished"
+            value={draft.finished}
+            disabled={!canWrite}
+            onChange={(finished) => setDraft((d) => ({ ...d, finished }))}
+          />
         </div>
       </div>
 

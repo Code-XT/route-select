@@ -184,3 +184,27 @@
     grid-template-columns: 1fr;
   }
 }
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dateRow input {
+  color-scheme: dark;
+  min-width: 0;
+}
+
+.today {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  color: var(--gold);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.today:hover {
+  color: var(--peach);
+}
