@@ -48,6 +48,8 @@ export function QuickMenu({ onLog, logOpen }: QuickMenuProps) {
         type="button"
         className={`${styles.quickBtn} ${logOpen ? styles.on : ''}`}
         onClick={onLog}
+        aria-haspopup="dialog"
+        aria-expanded={Boolean(logOpen)}
       >
         LOG
       </button>
