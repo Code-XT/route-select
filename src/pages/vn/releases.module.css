@@ -1,0 +1,157 @@
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.languages button {
+  font-size: 14px;
+  padding: 7px 14px;
+}
+
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  margin: 18px 0 14px;
+}
+
+.answer p {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.4;
+  max-width: 34em;
+}
+
+.answer label {
+  font-size: 14px;
+}
+
+.answer select {
+  margin-left: 6px;
+  background: #120e26;
+  color: var(--paper);
+  border: 1px solid var(--border-hard);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.group {
+  border-top: 1px solid var(--border-mid);
+  padding: 4px 0;
+}
+
+.group[open] {
+  padding-bottom: 18px;
+}
+
+.group summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.group summary::-webkit-details-marker {
+  display: none;
+}
+
+.group summary::before {
+  content: '▸';
+  color: var(--gold);
+  transition: transform 0.15s;
+}
+
+.group[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.group summary:hover h3 {
+  color: var(--gold);
+}
+
+.group h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.group summary span {
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.editions {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.edition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+  gap: 6px 28px;
+  padding: 14px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.edition + .edition {
+  border-top: 1px solid var(--border-soft);
+}
+
+.edition h4 {
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.edition h4 a:hover {
+  color: var(--gold);
+}
+
+.by {
+  color: var(--mist);
+}
+
+.kind {
+  margin-right: 10px;
+  font-weight: 700;
+  color: var(--mist);
+}
+
+.kind[data-official='true'] {
+  color: var(--gold);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (max-width: 720px) {
+  .edition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .answer p {
+    font-size: 19px;
+  }
+}
+
+.languages .moreLanguages {
+  background: none;
+  border: 0;
+  padding: 7px 4px;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.languages .moreLanguages:hover {
+  color: var(--peach);
+}

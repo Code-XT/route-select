@@ -44,6 +44,8 @@ export const TRAIT_PAGE =
 export const RELEASE_ROW =
   'id,title,alttitle,languages{lang,title,latin,mtl,main},platforms,released,minage,uncensored,official,patch,freeware,producers{id,name,developer,publisher},vns{id,title,rtype}';
 
+export const VN_RELEASE = `${RELEASE_ROW},extlinks{url,label,name,id}`;
+
 export const RELEASE_PAGE = [
   'id,title,alttitle',
   'languages{lang,title,latin,mtl,main}',

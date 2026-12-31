@@ -6,6 +6,7 @@ import {
   QUOTE,
   RELEASE_PAGE,
   RELEASE_ROW,
+  VN_RELEASE,
   STAFF_PAGE,
   TAG_PAGE,
   TRAIT_PAGE,
@@ -116,13 +117,25 @@ export function getVnCharacters(vnId: string): Promise<QueryResponse<Character>>
   });
 }
 
-export function getVnReleases(vnId: string): Promise<QueryResponse<Release>> {
-  return query<Release>('release', {
-    filters: ['vn', '=', ['id', '=', vnId]],
-    fields: RELEASE_ROW,
-    results: 50,
-    sort: 'released',
-  });
+/** Popular VNs have well over 100 releases; three pages covers all but a handful. */
+const RELEASE_PAGES = 3;
+
+export async function getVnReleases(vnId: string): Promise<QueryResponse<Release>> {
+  const results: Release[] = [];
+  let more = true;
+  for (let page = 1; more && page <= RELEASE_PAGES; page += 1) {
+    const res = await query<Release>('release', {
+      filters: ['vn', '=', ['id', '=', vnId]],
+      fields: VN_RELEASE,
+      results: 100,
+      page,
+      sort: 'released',
+      reverse: true,
+    });
+    results.push(...res.results);
+    more = res.more;
+  }
+  return { results, more };
 }
 
 export function getVnQuotes(vnId: string): Promise<QueryResponse<Quote>> {
@@ -254,7 +267,7 @@ export const qk = {
   search: (kind: SearchKind, params: unknown) => ['search', kind, params] as const,
   shelf: (kind: ShelfKind) => ['shelf', kind] as const,
   vnCharacters: (vnId: string) => ['vn', vnId, 'characters'] as const,
-  vnReleases: (vnId: string) => ['vn', vnId, 'releases'] as const,
+  vnReleases: (vnId: string) => ['vn', vnId, 'releases', 'all'] as const,
   vnQuotes: (vnId: string) => ['vn', vnId, 'quotes'] as const,
   characterQuotes: (cId: string) => ['character', cId, 'quotes'] as const,
   characterVoiceActors: (cId: string) => ['character', cId, 'va'] as const,
