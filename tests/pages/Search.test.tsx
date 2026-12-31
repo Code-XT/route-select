@@ -209,4 +209,31 @@ describe('Search page', () => {
     expect(screen.getByRole('button', { name: 'Hide finished' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Only wishlist' })).toBeDisabled();
   });
+
+  it('asks for a word instead of calling VNDB on tabs that need one', async () => {
+    mockVn.mockResolvedValue({ results: [], more: false, count: 0 });
+    mockSearch.mockResolvedValue({ results: [], more: false, count: 0 });
+    renderSearch('/search');
+    for (const name of [/Characters/, /Staff/, /Producers/, /Tags/, /Traits/, /Releases/]) {
+      fireEvent.click(screen.getByRole('tab', { name }));
+    }
+    expect(screen.getByText(/Editions, ports and translations/)).toBeInTheDocument();
+    expect(mockSearch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Clannad' }));
+    await waitFor(() => expect(mockSearch).toHaveBeenCalledTimes(1));
+    expect(mockSearch.mock.calls[0].slice(0, 2)).toEqual(['release', 'Clannad']);
+  });
+
+  it('keeps both the text and the tab when a tab is clicked mid-typing', async () => {
+    mockVn.mockResolvedValue({ results: [], more: false, count: 0 });
+    mockSearch.mockResolvedValue({ results: [], more: false, count: 0 });
+    renderSearch('/search');
+    fireEvent.change(screen.getByLabelText('Search VNDB'), { target: { value: 'rin' } });
+    fireEvent.click(screen.getByRole('tab', { name: /Characters/ }));
+    await waitFor(() => expect(mockSearch).toHaveBeenCalledTimes(1));
+    expect(mockSearch.mock.calls[0].slice(0, 2)).toEqual(['character', 'rin']);
+    await new Promise((done) => setTimeout(done, 400));
+    expect(screen.getByRole('tab', { name: /Characters/ })).toHaveAttribute('aria-selected', 'true');
+    expect(mockSearch).toHaveBeenCalledTimes(1);
+  });
 });

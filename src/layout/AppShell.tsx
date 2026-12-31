@@ -29,7 +29,9 @@ export function AppShell() {
   const [history, setHistory] = useState<Visit[]>(() => getHistory());
 
   useEffect(() => {
-    mainRef.current?.focus({ preventScroll: true });
+    const main = mainRef.current;
+    // A page may already have put the cursor somewhere useful, such as the search box.
+    if (main && !main.contains(document.activeElement)) main.focus({ preventScroll: true });
   }, [location.pathname]);
 
   useEffect(() => {

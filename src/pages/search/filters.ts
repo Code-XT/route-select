@@ -123,6 +123,15 @@ export function parseSearchParams(sp: URLSearchParams): SearchState {
   };
 }
 
+/**
+ * VNs can be browsed by filter alone, and releases by date. Everything else
+ * needs a word to look for: VNDB answers an empty search with an error.
+ */
+export function canSearch(state: Pick<SearchState, 'kind' | 'q' | 'sort'>): boolean {
+  if (state.q.trim() || state.kind === 'vn') return true;
+  return state.kind === 'release' && state.sort === 'released';
+}
+
 export function toSearchParams(state: SearchState): URLSearchParams {
   const sp = new URLSearchParams();
   if (state.q) sp.set('q', state.q);

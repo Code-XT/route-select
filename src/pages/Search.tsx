@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, type InfiniteData } from '@tanstack/react-query';
 import { entityPath } from '../api/ids';
 import { qk, query, searchEntities, vnByFilters, type SearchKind } from '../api/queries';
 import type {
   Character,
+  Filter,
   Producer,
   QueryResponse,
   Release,
@@ -26,6 +27,7 @@ import { VnCard } from '../ui/VnCard';
 import {
   DEFAULT_VN_FILTERS,
   buildVnFilters,
+  canSearch,
   filterSummary,
   langName,
   parseSearchParams,
@@ -38,6 +40,34 @@ import {
 import styles from './Search.module.css';
 
 const PAGE_SIZE = 24;
+
+/** Shown on tabs that need a word first; nothing is asked of VNDB until then. */
+const START_NOTES: Partial<Record<SearchKind, { text: string; examples: string[] }>> = {
+  character: {
+    text: "Give me a name, or part of one, and I'll find the character.",
+    examples: ['Okabe', 'Saber'],
+  },
+  staff: {
+    text: 'Writers, artists, composers, voice actors. Type a name to look one up.',
+    examples: ['Maeda Jun', 'Urobuchi Gen'],
+  },
+  producer: {
+    text: 'Type the name of a studio, publisher or translation group.',
+    examples: ['Key', 'Nitroplus'],
+  },
+  tag: {
+    text: 'Tags describe what a story is about. Type a theme or a mood.',
+    examples: ['Time Travel', 'Nakige'],
+  },
+  trait: {
+    text: 'Traits describe characters: looks, personality, role. Type one to find who has it.',
+    examples: ['Tsundere', 'Glasses'],
+  },
+  release: {
+    text: 'Editions, ports and translations. Type a title, or see what came out last.',
+    examples: ['Clannad'],
+  },
+};
 
 interface KindTab {
   kind: SearchKind;
@@ -108,7 +138,12 @@ async function fetchPage(
 ): Promise<QueryResponse<unknown>> {
   const count = page === initialPage;
   if (kind === 'vn') {
-    const filters = buildVnFilters(q, f, signedIn ? listByVn : undefined);
+    const base = buildVnFilters(q, f, signedIn ? listByVn : undefined);
+    // Newest means newest already out; VNDB sorts unannounced dates first.
+    const filters: Filter =
+      sort === 'released'
+        ? ['and', base, ['released', '<=', new Date().toISOString().slice(0, 10)]]
+        : base;
     const reverse =
       sort === 'rating' || sort === 'votecount' || sort === 'released' ? true : undefined;
     return vnByFilters(filters, {
@@ -555,6 +590,16 @@ export function Search() {
   const [text, setText] = useState(state.q);
   const committedQ = useRef(state.q);
   const timer = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Arriving without a search means the next thing is typing one. Touch screens
+  // are left alone, where focus would throw up the keyboard.
+  useEffect(() => {
+    if (!committedQ.current && window.matchMedia?.('(pointer: fine)').matches) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
+
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [tagNames, setTagNames] = useState<Record<string, string>>(loadTagNames);
 
@@ -580,37 +625,39 @@ export function Search() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [filtersOpen]);
 
-  const patchState = useCallback(
-    (patch: Partial<SearchState>) => {
-      setSp(
-        (prev) => {
-          const cur = parseSearchParams(prev);
-          return toSearchParams({ ...cur, ...patch });
-        },
-        { replace: true, preventScrollReset: true },
-      );
-    },
-    [setSp],
-  );
+  // Typing commits after a pause. Any other change made meanwhile must carry the
+  // new text along, and must start from the newest address, not a stale one.
+  const latest = useRef({ setSp, text });
+  latest.current = { setSp, text };
 
-  function onTextChange(value: string) {
-    setText(value);
-    if (timer.current != null) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      timer.current = null;
-      committedQ.current = value;
-      patchState({ q: value, page: 1 });
-    }, 300);
-  }
-
-  function commitNow(e?: FormEvent) {
-    e?.preventDefault();
+  const patchState = useCallback((patch: Partial<SearchState>) => {
     if (timer.current != null) {
       window.clearTimeout(timer.current);
       timer.current = null;
     }
-    committedQ.current = text;
+    const q = patch.q ?? latest.current.text;
+    committedQ.current = q;
+    latest.current.setSp(
+      (prev) => toSearchParams({ ...parseSearchParams(prev), ...patch, q }),
+      { replace: true, preventScrollReset: true },
+    );
+  }, []);
+
+  function onTextChange(value: string) {
+    setText(value);
+    if (timer.current != null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => patchState({ q: value, page: 1 }), 300);
+  }
+
+  function commitNow(e?: FormEvent) {
+    e?.preventDefault();
     patchState({ q: text, page: 1 });
+  }
+
+  function tryExample(word: string) {
+    setText(word);
+    patchState({ q: word, page: 1 });
+    inputRef.current?.focus();
   }
 
   const pathWithParams = useMemo(() => {
@@ -625,6 +672,7 @@ export function Search() {
   }, [pathWithParams, searchTitle]);
 
   const initialPage = state.page;
+  const searchable = canSearch(state);
   const searchQuery = useInfiniteQuery({
     queryKey: qk.search(state.kind, {
       q: state.q,
@@ -633,6 +681,13 @@ export function Search() {
       signedIn,
       page: initialPage,
     }),
+    enabled: searchable,
+    // Keep the last results up while the next ones load, within the same tab.
+    placeholderData: (
+      previous: InfiniteData<QueryResponse<unknown>, number> | undefined,
+      previousQuery,
+    ) =>
+      previousQuery?.queryKey[1] === state.kind ? previous : undefined,
     initialPageParam: initialPage,
     queryFn: ({ pageParam }) =>
       fetchPage(
@@ -648,7 +703,8 @@ export function Search() {
     getNextPageParam: (last, all) => (last.more ? initialPage + all.length : undefined),
   });
 
-  const pages = searchQuery.data?.pages;
+  const pages = searchable ? searchQuery.data?.pages : undefined;
+  const stale = searchQuery.isPlaceholderData;
   const results = useMemo(() => (pages ? pages.flatMap((p) => p.results) : []), [pages]);
   const total = pages?.[0]?.count ?? null;
   const tab = KIND_TABS.find((t) => t.kind === state.kind) ?? KIND_TABS[0];
@@ -716,13 +772,24 @@ export function Search() {
   }, [selectedTagsKey]);
 
   const sortOptions = SORT_OPTIONS[state.kind];
-  const activeTab = searchQuery.isLoading ? 'Searching…' : null;
-  const countLabel = activeTab
+  const activeTab = !searchable ? '' : searchQuery.isLoading || stale ? 'Searching…' : null;
+  const countLabel = activeTab != null
     ? activeTab
     : total != null
       ? `${total.toLocaleString('en-US')} ${total === 1 ? tab.noun : tab.nounPlural}`
       : 'Results';
   const summary = filterSummary(state.q, f, state.kind, signedIn);
+  const activeFilters = [
+    f.length.length > 0,
+    f.ratingMin != null,
+    f.votesMin != null || f.votesMax != null,
+    f.yearFrom != null || f.yearTo != null,
+    f.langs.length > 0,
+    f.platforms.length > 0,
+    f.tagsIn.length + f.tagsOut.length > 0,
+    signedIn && f.hideFinished,
+    signedIn && f.onlyWishlist,
+  ].filter(Boolean).length;
   const filtersDirty = JSON.stringify(f) !== JSON.stringify(DEFAULT_VN_FILTERS);
 
   return (
@@ -731,6 +798,7 @@ export function Search() {
         <form onSubmit={commitNow} role="search">
           <div className={styles.inputRow}>
             <input
+              ref={inputRef}
               data-search-input
               aria-label="Search VNDB"
               value={text}
@@ -771,7 +839,7 @@ export function Search() {
           aria-expanded={filtersOpen}
           onClick={() => setFiltersOpen((o) => !o)}
         >
-          {filtersOpen ? 'Hide filters' : 'Filters'}
+          {filtersOpen ? 'Hide filters' : activeFilters > 0 ? `Filters (${activeFilters})` : 'Filters'}
         </button>
       )}
 
@@ -993,11 +1061,38 @@ export function Search() {
             </div>
           </div>
 
-          <p className={styles.yuzu}>
-            <b>Yuzu:</b> {summary}
-          </p>
+          {searchable && (
+            <p className={styles.yuzu}>
+              <b>Yuzu:</b> {summary}
+            </p>
+          )}
 
-          {searchQuery.isError ? (
+          {!searchable ? (
+            <Textbox name="Yuzu" className={styles.empty}>
+              <p>{START_NOTES[state.kind]?.text}</p>
+              <div className={styles.examples}>
+                {START_NOTES[state.kind]?.examples.map((word) => (
+                  <button
+                    key={word}
+                    type="button"
+                    className="btn small"
+                    onClick={() => tryExample(word)}
+                  >
+                    {word}
+                  </button>
+                ))}
+                {state.kind === 'release' && (
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => patchState({ sort: 'released', page: 1 })}
+                  >
+                    Browse the newest
+                  </button>
+                )}
+              </div>
+            </Textbox>
+          ) : searchQuery.isError ? (
             <div className="error-box" role="alert">
               <p>
                 VNDB didn&apos;t answer that search.{' '}
@@ -1030,7 +1125,7 @@ export function Search() {
               )}
             </Textbox>
           ) : (
-            <>
+            <div className={stale ? styles.stale : undefined} aria-busy={stale}>
               <Results
                 kind={state.kind}
                 items={results}
@@ -1049,7 +1144,7 @@ export function Search() {
                   </button>
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
       </div>
