@@ -16,7 +16,7 @@
       "destination": "https://api.vndb.org/kana/:path*"
     },
     {
-      "source": "/((?!api/|assets/).*)",
+      "source": "/((?!api/|assets/|_vercel/).*)",
       "destination": "/index.html"
     }
   ]

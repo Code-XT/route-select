@@ -410,6 +410,11 @@ export function Config() {
           system&apos;s reduced-motion setting is honoured automatically too.
         </p>
       </section>
+
+      <p className={styles.hint}>
+        Page visits are counted anonymously and without cookies, so we know what gets used. Your
+        searches, filters, list and account are never part of that.
+      </p>
     </div>
   );
 }

@@ -60,6 +60,7 @@ function vndbCache(): Plugin {
 
 export default defineConfig({
   plugins: [react(), vndbCache()],
+  define: { __ON_VERCEL__: JSON.stringify(Boolean(process.env.VERCEL)) },
   build: {
     rollupOptions: {
       output: {

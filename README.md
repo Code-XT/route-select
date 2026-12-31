@@ -44,6 +44,10 @@ In `npm run dev` and `npm run preview`, Vite runs the same function with an in-m
 
 > **Rate limit**: VNDB allows 200 requests / 5 min and 1 s of server time / min per IP, and everyone on a deployment likely shares Vercel's. The shared cache absorbs repeat lookups; each tab also queues its requests (max 4 in flight, soft cap 180 / 5 min) and backs off on HTTP 429.
 
+### Analytics
+
+Builds on Vercel count page visits with [Vercel Web Analytics](https://vercel.com/docs/analytics) (no cookies). [`src/analytics.ts`](src/analytics.ts) removes search words, filters and list labels before anything is sent. Local builds count nothing.
+
 ## Getting a VNDB API token
 
 1. Sign in at [vndb.org](https://vndb.org/) and open [vndb.org/u/tokens](https://vndb.org/u/tokens).

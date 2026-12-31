@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom';
+import { countPage } from '../analytics';
 import { onThrottle } from '../api/kana';
 import { getHistory, type Visit } from '../history/history';
 import { useSettings } from '../settings/settings';
@@ -27,6 +28,8 @@ export function AppShell() {
   const [settings] = useSettings();
   const [logOpen, setLogOpen] = useState(false);
   const [history, setHistory] = useState<Visit[]>(() => getHistory());
+
+  useEffect(() => countPage(location.pathname), [location.pathname]);
 
   useEffect(() => {
     const main = mainRef.current;
