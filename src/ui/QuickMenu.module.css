@@ -53,15 +53,16 @@
 
 @media (max-width: 720px) {
   .quick {
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     transform: none;
     max-width: none;
-    border-radius: 0;
-    justify-content: space-around;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    gap: 0;
+    justify-content: space-between;
+    padding: 5px;
     overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .logo {
@@ -70,8 +71,19 @@
 
   .quick a,
   .quickBtn {
-    padding: 8px 6px;
-    letter-spacing: 0.06em;
-    font-size: 10.5px;
+    /* Grows to fill the bar, so there are no dead gaps between targets. */
+    flex: 1 0 auto;
+    padding: 12px 6px;
+    text-align: center;
+    letter-spacing: 0.04em;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 350px) {
+  .quick a,
+  .quickBtn {
+    padding: 12px 4px;
+    letter-spacing: 0;
   }
 }
