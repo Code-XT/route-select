@@ -12,3 +12,16 @@ export function visibleBySpoiler<T extends { spoiler: number }>(
 export function isSpoiler(item: { spoiler: number }, level: SpoilerLevel): boolean {
   return item.spoiler > level;
 }
+
+/**
+ * For compact summaries with no room for a veil: only items that are safe to
+ * print outright. Sexual traits stay out unless every spoiler is allowed.
+ */
+export function spoilerFree<T extends { spoiler: number; lie?: boolean; sexual?: boolean }>(
+  items: T[] | null | undefined,
+  level: SpoilerLevel,
+): T[] {
+  return (items ?? []).filter(
+    (item) => item.spoiler <= level && !item.lie && !(item.sexual && level === 0),
+  );
+}

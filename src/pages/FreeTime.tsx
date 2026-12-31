@@ -17,6 +17,7 @@ import {
 import type { Character, Producer, Quote, Staff, Tag, Trait, Vn } from '../api/types';
 import { BBCode } from '../bbcode/Render';
 import { lengthLabel, monthDay, ratingText, yearOf } from '../content/format';
+import { spoilerFree } from '../content/spoilers';
 import { hopsFor, type Hop, type Node, type NodeKind } from '../discover/hops';
 import { randomQuote, randomVn } from '../discover/random';
 import {
@@ -28,7 +29,8 @@ import {
   visit,
   type Run,
 } from '../discover/runs';
-import { getSettings } from '../settings/settings';
+import { getSettings, useSettings } from '../settings/settings';
+import { useVisit } from '../history/useVisit';
 import { useList } from '../list/useList';
 import { Chip } from '../ui/Chip';
 import { Cover } from '../ui/Cover';
@@ -185,6 +187,7 @@ function extractVn(data: unknown): Vn | null {
 }
 
 function SceneSummary({ kind, data }: { kind: NodeKind; data: unknown }) {
+  const [{ spoilerLevel }] = useSettings();
   if (!data) return null;
 
   switch (kind) {
@@ -212,9 +215,9 @@ function SceneSummary({ kind, data }: { kind: NodeKind; data: unknown }) {
                 </Chip>
               ))}
             </div>
-            {(vn.tags ?? []).length > 0 && (
+            {spoilerFree(vn.tags, spoilerLevel).length > 0 && (
               <div className={styles.chips}>
-                {(vn.tags ?? []).slice(0, 5).map((tag) => (
+                {spoilerFree(vn.tags, spoilerLevel).slice(0, 5).map((tag) => (
                   <Chip key={tag.id} href={entityPath(tag.id) ?? `/g/${tag.id.replace(/^g/, '')}`}>
                     {tag.name}
                   </Chip>
@@ -280,8 +283,10 @@ function SceneSummary({ kind, data }: { kind: NodeKind; data: unknown }) {
             <div className={styles.chips}>
               {birthday && <Chip>Birthday {birthday}</Chip>}
               {character.blood_type && <Chip>Blood {character.blood_type.toUpperCase()}</Chip>}
-              {(character.traits ?? []).slice(0, 4).map((trait) => (
-                <Chip key={trait.id}>{trait.name}</Chip>
+              {spoilerFree(character.traits, spoilerLevel).slice(0, 4).map((trait) => (
+                <Chip key={trait.id} href={entityPath(trait.id) ?? undefined}>
+                  {trait.name}
+                </Chip>
               ))}
             </div>
             {character.description && (
@@ -402,6 +407,7 @@ export function FreeTime() {
   const [searchParams, setSearchParams] = useSearchParams();
   const from = searchParams.get('from');
   const list = useList();
+  useVisit('/discover/free', 'Free Time', 'page');
 
   const [run, setRun] = useState<Run | null>(() => (from ? null : loadRun()));
   const [runs, setRuns] = useState<Run[]>(() => loadRuns());
