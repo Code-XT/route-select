@@ -35,9 +35,14 @@ The Vite dev server proxies `/api/kana/*` to `https://api.vndb.org/kana/*` (see 
 
 ## Deploying to Vercel
 
-[`vercel.json`](vercel.json) rewrites `/api/kana/:path*` to `https://api.vndb.org/kana/:path*` and falls back all other routes to `/index.html` for client-side routing.
+Requests to VNDB take one of two paths:
 
-> **Rate-limit caveat**: Because the Vercel rewrite proxies requests through Vercel's infrastructure rather than each visitor's IP, all visitors on a deployment likely share VNDB's per-IP rate limit (200 requests / 5 min and 1 s server time / min). Route Select caches responses aggressively in the browser (`localStorage`), queues requests (max 2 in flight, soft cap 180 / 5 min per tab), and backs off automatically on HTTP 429. For a wide public deployment, consider replacing the plain rewrite with a server-side caching proxy for unauthenticated public queries (while passing token-bearing requests through uncached and unlogged).
+- **Public lookups** (search, VN pages, shelves) go to [`api/vndb.ts`](api/vndb.ts), a small Vercel Function that answers plain `GET`s. Vercel's CDN keeps each answer for an hour and may serve it for up to a day more while it fetches a fresh one, so many readers cost VNDB one request. These requests never carry a token.
+- **Personal requests** (your list, edits, filters that use your labels) and random picks go through the `/api/kana/*` rewrite in [`vercel.json`](vercel.json), and are never cached on the server.
+
+In `npm run dev` and `npm run preview`, Vite runs the same function with an in-memory cache.
+
+> **Rate limit**: VNDB allows 200 requests / 5 min and 1 s of server time / min per IP, and everyone on a deployment likely shares Vercel's. The shared cache absorbs repeat lookups; each tab also queues its requests (max 4 in flight, soft cap 180 / 5 min) and backs off on HTTP 429.
 
 ## Getting a VNDB API token
 

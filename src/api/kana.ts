@@ -4,7 +4,8 @@
  *
  * Responsibilities:
  *  - add `Authorization: Token <token>` when a token is known
- *  - throttle: max 2 requests in flight, soft cap 180 per rolling 5 minutes
+ *  - send public lookups as cacheable GETs without the token (`/api/vndb`)
+ *  - throttle: max 4 requests in flight, soft cap 180 per rolling 5 minutes
  *  - on HTTP 429: pause the whole queue, retry with exponential backoff
  *    (2s, 4s, 8s) respecting Retry-After, then surface a KanaError
  */
@@ -29,7 +30,7 @@ export interface KanaInit {
   signal?: AbortSignal;
 }
 
-const MAX_IN_FLIGHT = 2;
+const MAX_IN_FLIGHT = 4;
 const WINDOW_MS = 300_000;
 const WINDOW_LIMIT = 180;
 const MAX_ATTEMPTS = 4;
@@ -76,7 +77,7 @@ function emitThrottle(until: number): void {
 }
 
 function endpoint(path: string): string {
-  if (path.startsWith('/api/kana')) return path;
+  if (path.startsWith('/api/')) return path;
   return `/api/kana/${path.replace(/^\/+/, '')}`;
 }
 
@@ -204,15 +205,35 @@ async function runJob(job: Job): Promise<void> {
   }
 }
 
+const PUBLIC = /^\/(vn|release|producer|character|staff|tag|trait|quote)$/;
+/** Past this, a GET address gets too long for some servers. */
+const MAX_GET = 4000;
+
+/** `label` needs the reader's token, and `random` must never be cached. */
+function isPersonalOrRandom(filter: unknown): boolean {
+  if (!Array.isArray(filter)) return false;
+  return filter[0] === 'label' || filter[0] === 'random' || filter.some(isPersonalOrRandom);
+}
+
+/** The shared-cache address for a lookup anyone could make, or null. */
+function publicUrl(path: string, init?: KanaInit): string | null {
+  if (init?.method !== 'POST' || init.token !== undefined || !PUBLIC.test(path)) return null;
+  const body = init.body as { filters?: unknown } | undefined;
+  if (!body || isPersonalOrRandom(body.filters)) return null;
+  const url = `/api/vndb?e=${path.slice(1)}&q=${encodeURIComponent(JSON.stringify(body))}`;
+  return url.length <= MAX_GET ? url : null;
+}
+
 export function kanaFetch<T = unknown>(path: string, init?: KanaInit): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     if (init?.signal?.aborted) {
       reject(abortedError());
       return;
     }
+    const shared = publicUrl(path, init);
     queue.push({
-      url: endpoint(path),
-      init,
+      url: shared ?? endpoint(path),
+      init: shared ? { signal: init?.signal, token: null } : init,
       attempts: 0,
       resolve: resolve as (value: unknown) => void,
       reject,

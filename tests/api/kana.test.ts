@@ -36,9 +36,9 @@ describe('kanaFetch', () => {
     __resetKanaForTests();
   });
 
-  it('sends POST with JSON body to /api/kana/vn', async () => {
+  it('sends POST with JSON body to /api/kana for lookups that depend on the reader', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ results: [{ id: 'v17' }] }));
-    const p = kanaFetch('/vn', { method: 'POST', body: { filters: ['id', '=', 'v17'], fields: 'title' } });
+    const p = kanaFetch('/vn', { method: 'POST', body: { filters: ['label', '=', 5], fields: 'title' } });
     await vi.runAllTimersAsync();
     const result = await p;
     expect(result).toEqual({ results: [{ id: 'v17' }] });
@@ -47,7 +47,35 @@ describe('kanaFetch', () => {
     expect(url).toBe('/api/kana/vn');
     expect(init.method).toBe('POST');
     expect(init.headers['Content-Type']).toBe('application/json');
-    expect(JSON.parse(init.body)).toEqual({ filters: ['id', '=', 'v17'], fields: 'title' });
+    expect(JSON.parse(init.body)).toEqual({ filters: ['label', '=', 5], fields: 'title' });
+  });
+
+  it('sends public lookups as cacheable GETs without the token', async () => {
+    fetchMock.mockResolvedValue(jsonResponse());
+    setTokenProvider(() => 'secret');
+    const body = { filters: ['and', ['id', '=', 'v17'], ['lang', '=', 'en']], fields: 'title' };
+    void kanaFetch('/vn', { method: 'POST', body });
+    await vi.runAllTimersAsync();
+    const [url, init] = fetchMock.mock.calls[0];
+    const params = new URL(url, 'http://x').searchParams;
+    expect(params.get('e')).toBe('vn');
+    expect(JSON.parse(params.get('q')!)).toEqual(body);
+    expect(init.method).toBe('GET');
+    expect(init.headers.Authorization).toBeUndefined();
+  });
+
+  it.each([
+    ['/vn', { filters: ['and', ['lang', '=', 'en'], ['label', '=', 5]] }],
+    ['/quote', { filters: ['random', '=', 1] }],
+    ['/ulist', { user: 'u2' }],
+  ])('keeps personal and random lookups out of the shared cache: %s', async (path, body) => {
+    fetchMock.mockResolvedValue(jsonResponse());
+    setTokenProvider(() => 'secret');
+    void kanaFetch(path, { method: 'POST', body });
+    await vi.runAllTimersAsync();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`/api/kana${path}`);
+    expect(init.headers.Authorization).toBe('Token secret');
   });
 
   it('adds Token header when a token is provided', async () => {
@@ -69,7 +97,7 @@ describe('kanaFetch', () => {
     expect(init.headers.Authorization).toBe('Token provider-token');
   });
 
-  it('never more than 2 requests in flight', async () => {
+  it('never more than 4 requests in flight', async () => {
     const resolvers: Array<(r: Response) => void> = [];
     fetchMock.mockImplementation(
       () =>
@@ -78,9 +106,6 @@ describe('kanaFetch', () => {
         }),
     );
     const ps = [1, 2, 3, 4, 5].map((n) => kanaFetch(`/x${n}`));
-    await flush();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    resolvers.forEach((r) => r(jsonResponse({})));
     await flush();
     expect(fetchMock).toHaveBeenCalledTimes(4);
     resolvers.forEach((r) => r(jsonResponse({})));
