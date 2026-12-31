@@ -82,6 +82,11 @@ const LENGTHS: { value: number; label: string }[] = [
   { value: 5, label: 'Very long' },
 ];
 
+const POPULARITY: { label: string; min: number; max: number | null }[] = [
+  { label: 'Hidden gems', min: 30, max: 300 },
+  { label: 'Well known', min: 500, max: null },
+];
+
 const LANGUAGES = ['en', 'ja', 'zh', 'ko', 'ru', 'es'];
 const PLATFORMS = ['win', 'lin', 'mac', 'swi', 'ps4', 'psv', 'and', 'web'];
 
@@ -838,6 +843,30 @@ export function Search() {
               <span>1</span>
               <span>{f.ratingMin == null ? 'Any rating' : `${f.ratingMin.toFixed(1)}+`}</span>
               <span>10</span>
+            </div>
+
+            <h6>Popularity</h6>
+            <div className="toggles">
+              {POPULARITY.map((p) => {
+                const on = f.votesMin === p.min && f.votesMax === p.max;
+                return (
+                  <button
+                    key={p.label}
+                    type="button"
+                    className={`tg ${on ? 'on' : ''}`}
+                    aria-pressed={on}
+                    onClick={() =>
+                      setFilters(
+                        on
+                          ? { votesMin: null, votesMax: null }
+                          : { votesMin: p.min, votesMax: p.max },
+                      )
+                    }
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
             </div>
 
             <h6>Released</h6>

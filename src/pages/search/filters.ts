@@ -5,6 +5,8 @@ export interface VnFilterState {
   length: number[];
   /** 1–10, like the UI vote scale */
   ratingMin: number | null;
+  votesMin: number | null;
+  votesMax: number | null;
   yearFrom: number | null;
   yearTo: number | null;
   langs: string[];
@@ -18,6 +20,8 @@ export interface VnFilterState {
 export const DEFAULT_VN_FILTERS: VnFilterState = {
   length: [],
   ratingMin: null,
+  votesMin: null,
+  votesMax: null,
   yearFrom: null,
   yearTo: null,
   langs: [],
@@ -89,9 +93,16 @@ export function parseSearchParams(sp: URLSearchParams): SearchState {
     .map(Number)
     .filter((n) => Number.isInteger(n) && n >= 1 && n <= 5);
 
+  const votes = (key: string) => {
+    const n = integerOrNull(sp.get(key));
+    return n != null && n > 0 ? n : null;
+  };
+
   const f: VnFilterState = {
     length: [...new Set(lengths)],
     ratingMin: rating != null && rating >= 1 && rating <= 10 ? rating : null,
+    votesMin: votes('vmin'),
+    votesMax: votes('vmax'),
     yearFrom: yearFrom != null && yearFrom >= 1900 && yearFrom <= 2100 ? yearFrom : null,
     yearTo: yearTo != null && yearTo >= 1900 && yearTo <= 2100 ? yearTo : null,
     langs: csv(sp.get('lang')).filter((s) => LANG_RE.test(s)),
@@ -124,6 +135,8 @@ export function toSearchParams(state: SearchState): URLSearchParams {
   const length = f.length.filter((n) => Number.isInteger(n) && n >= 1 && n <= 5);
   if (length.length) sp.set('len', length.join(','));
   if (f.ratingMin != null) sp.set('rmin', String(f.ratingMin));
+  if (f.votesMin != null) sp.set('vmin', String(f.votesMin));
+  if (f.votesMax != null) sp.set('vmax', String(f.votesMax));
   if (f.yearFrom != null) sp.set('yfrom', String(f.yearFrom));
   if (f.yearTo != null) sp.set('yto', String(f.yearTo));
   const langs = f.langs.filter((s) => LANG_RE.test(s));
@@ -161,6 +174,8 @@ export function buildVnFilters(
   }
 
   if (f.ratingMin != null) parts.push(['rating', '>=', Math.round(f.ratingMin * 10)]);
+  if (f.votesMin != null) parts.push(['votecount', '>=', f.votesMin]);
+  if (f.votesMax != null) parts.push(['votecount', '<=', f.votesMax]);
   if (f.yearFrom != null) parts.push(['released', '>=', `${f.yearFrom}-01-01`]);
   if (f.yearTo != null) parts.push(['released', '<=', `${f.yearTo}-12-31`]);
 
@@ -254,6 +269,9 @@ export function filterSummary(
   if (f.yearFrom != null && f.yearTo != null) bits.push(`${f.yearFrom}–${f.yearTo}`);
   else if (f.yearFrom != null) bits.push(`from ${f.yearFrom}`);
   else if (f.yearTo != null) bits.push(`up to ${f.yearTo}`);
+  if (f.votesMin != null || f.votesMax != null) {
+    bits.push(f.votesMax != null ? 'loved by few' : 'widely read');
+  }
   if (f.langs.length) bits.push(`in ${listNames(f.langs, langName)}`);
   if (f.platforms.length) bits.push(`on ${listNames(f.platforms, platformName)}`);
   if (f.tagsIn.length) bits.push(`tagged ${f.tagsIn.join(', ')}`);

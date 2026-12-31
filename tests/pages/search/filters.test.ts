@@ -34,7 +34,9 @@ describe('search param round trip', () => {
       f: {
         length: [3, 4],
         ratingMin: 7.5,
-        yearFrom: 2005,
+        votesMin: 30,
+      votesMax: 300,
+      yearFrom: 2005,
         yearTo: 2025,
         langs: ['en', 'ja'],
         platforms: ['win', 'swi'],
