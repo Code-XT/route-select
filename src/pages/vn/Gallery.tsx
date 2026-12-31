@@ -4,6 +4,7 @@ import { imagePolicy } from '../../content/imagePolicy';
 import { useSettings } from '../../settings/settings';
 import { Dialog } from '../../ui/Dialog';
 import { Section } from '../../ui/Section';
+import { SafeImage } from '../../ui/SafeImage';
 import { Veil } from '../../ui/Veil';
 import styles from './vn.module.css';
 
@@ -34,11 +35,10 @@ function Shot({
   if (policy === 'blur' && !revealed) {
     return (
       <div className={styles.galItem} data-policy="blur">
-        <img
+        <SafeImage
           className={`${styles.galImg} ${styles.blurred}`}
           src={shot.thumbnail ?? shot.url}
           alt=""
-          loading="lazy"
           data-blurred="true"
         />
         <Veil
@@ -59,11 +59,10 @@ function Shot({
       onClick={() => onOpen(index)}
       aria-label={`Open ${label.toLowerCase()}`}
     >
-      <img
+      <SafeImage
         className={styles.galImg}
         src={shot.thumbnail ?? shot.url}
         alt=""
-        loading="lazy"
       />
     </button>
   );
