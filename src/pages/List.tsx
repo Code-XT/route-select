@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { entityPath } from '../api/ids';
 import type { UlistEntry, UlistLabel } from '../api/types';
@@ -6,6 +6,7 @@ import { formatDayMonth, formatDayMonthYear, voteText } from '../content/format'
 import { useVisit } from '../history/useVisit';
 import { useListEdit } from '../list/editContext';
 import { useList } from '../list/useList';
+import { readStoredToken } from '../session/session';
 import { useSession } from '../session/SessionProvider';
 import { Cover } from '../ui/Cover';
 import { Textbox } from '../ui/Textbox';
@@ -80,12 +81,23 @@ function slotWhen(entry: UlistEntry): string {
   return bits.join(' · ');
 }
 
+/** Slots drawn at a time, so lists of thousands stay quick. */
+const PAGE_SIZE = 60;
+
+function matches(entry: UlistEntry, needle: string): boolean {
+  return [entry.vn.title, entry.vn.alttitle, entry.notes].some((text) =>
+    text?.toLowerCase().includes(needle),
+  );
+}
+
 export function List() {
   const params = useParams<{ label?: string }>();
   const session = useSession();
   const list = useList();
   const { openEdit } = useListEdit();
   const [sort, setSort] = useState<SortKey>('lastmod');
+  const [find, setFind] = useState('');
+  const [limit, setLimit] = useState(PAGE_SIZE);
 
   const rawLabel = params.label;
   const activeId =
@@ -126,8 +138,12 @@ export function List() {
     else if (activeId != null) {
       list_ = entries.filter((e) => e.labels.some((l) => l.id === activeId));
     }
+    const needle = find.trim().toLowerCase();
+    if (needle) list_ = list_.filter((e) => matches(e, needle));
     return sortEntries(list_, sort);
-  }, [entries, activeId, sort]);
+  }, [entries, activeId, sort, find]);
+
+  useEffect(() => setLimit(PAGE_SIZE), [activeId, sort, find]);
 
   const activeLabelName = useMemo(() => {
     if (activeId == null) return 'All';
@@ -154,6 +170,7 @@ export function List() {
   }
 
   if (!ready) {
+    const savedToken = readStoredToken();
     return (
       <div className={`wrap ${styles.state}`}>
         <h1 className={styles.guestTitle}>Load Game</h1>
@@ -161,12 +178,24 @@ export function List() {
           <p>
             {session.status === 'ready'
               ? "That token can't read your list. Make one with the listread permission and connect it in Config."
-              : "Your save file lives on VNDB. Connect your VNDB account in Config and I'll load your list for you."}
+              : session.unreachable
+                ? "I couldn't reach VNDB to open your saves. Your token is still here, so try again in a moment."
+                : "Your save file lives on VNDB. Connect your VNDB account in Config and I'll load your list for you."}
           </p>
           <p className={styles.guestAction}>
-            <Link className="btn main" to="/config">
-              Connect your VNDB account
-            </Link>
+            {session.unreachable && savedToken ? (
+              <button
+                type="button"
+                className="btn main"
+                onClick={() => void session.connect(savedToken)}
+              >
+                Try again
+              </button>
+            ) : (
+              <Link className="btn main" to="/config">
+                Connect your VNDB account
+              </Link>
+            )}
           </p>
         </Textbox>
         <div className={`${styles.slots} ${styles.ghosts}`} aria-hidden="true">
@@ -255,6 +284,15 @@ export function List() {
       </nav>
 
       <div className={styles.toolbar}>
+        <input
+          type="search"
+          data-search-input
+          className={styles.find}
+          aria-label="Find in your list"
+          placeholder="Find a title or note"
+          value={find}
+          onChange={(e) => setFind(e.target.value)}
+        />
         <label htmlFor="list-sort">Sort</label>
         <select
           id="list-sort"
@@ -283,12 +321,14 @@ export function List() {
           <p>
             {entries.length === 0
               ? 'Your list is empty. Find something on Search and add it to a label.'
-              : `Nothing filed under ${activeLabelName}. The slot is empty.`}
+              : find.trim()
+                ? `Nothing in ${activeLabelName} matches “${find.trim()}”.`
+                : `Nothing filed under ${activeLabelName}. The slot is empty.`}
           </p>
         </Textbox>
       ) : (
         <div className={styles.slots}>
-          {visible.map((entry, index) => {
+          {visible.slice(0, limit).map((entry, index) => {
             const primaryId = entry.labels.find((l) => l.id !== 7)?.id;
             const shownLabels = entry.labels.filter((l) => l.id !== 7);
             const vnPath =
@@ -348,6 +388,12 @@ export function List() {
             );
           })}
         </div>
+      )}
+
+      {visible.length > limit && (
+        <button type="button" className={`btn ${styles.more}`} onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+          Show {Math.min(PAGE_SIZE, visible.length - limit)} more of {visible.length - limit}
+        </button>
       )}
 
       <p className={styles.footNote}>

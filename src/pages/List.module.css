@@ -314,3 +314,19 @@
   font-size: 26px;
   color: var(--border-hard);
 }
+
+.find {
+  flex: 0 1 260px;
+  min-width: 0;
+  background: #120e26;
+  border: 1px solid var(--border-hard);
+  border-radius: 8px;
+  padding: 7px 12px;
+  color: var(--paper);
+  font-size: 14px;
+}
+
+.more {
+  display: flex;
+  margin: 22px auto 0;
+}

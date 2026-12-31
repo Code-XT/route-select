@@ -232,4 +232,26 @@ describe('List page', () => {
     renderList('/list/3');
     expect(screen.getByText(/Nothing filed under Stalled/)).toBeInTheDocument();
   });
+
+  it('finds entries by title or note', () => {
+    renderList();
+    const box = screen.getByLabelText('Find in your list');
+    fireEvent.change(box, { target: { value: 'slowly' } });
+    expect(screen.getByText('1 entry')).toBeInTheDocument();
+    fireEvent.change(box, { target: { value: 'gamma' } });
+    expect(screen.getByRole('link', { name: 'Gamma Story' })).toBeInTheDocument();
+    fireEvent.change(box, { target: { value: 'zzz' } });
+    expect(screen.getByText(/matches “zzz”/)).toBeInTheDocument();
+  });
+
+  it('draws long lists a page at a time', () => {
+    const many = Array.from({ length: 130 }, (_, i) =>
+      entry(`v${i + 1}`, `Story ${i + 1}`, { labels: [], minutes: 1, lastmod: i }),
+    );
+    mockList.mockReturnValue(listResult(many));
+    renderList();
+    expect(screen.getAllByRole('article')).toHaveLength(60);
+    fireEvent.click(screen.getByRole('button', { name: /Show 60 more/ }));
+    expect(screen.getAllByRole('article')).toHaveLength(120);
+  });
 });
