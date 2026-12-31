@@ -153,6 +153,17 @@
   border-bottom: 1px dotted;
 }
 
+/* The whole pill takes the tap, not just the words. */
+.pill {
+  position: relative;
+}
+
+.pillAction::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
 .pillAction:hover:not(:disabled) {
   color: var(--peach);
 }
@@ -212,8 +223,18 @@
 /* ---- chips ---- */
 .moreChip {
   background: transparent;
-  border-style: dashed;
-  color: var(--mist);
+  border: 1px dashed var(--border-hard);
+  border-radius: 999px;
+  padding: 4px 12px;
+  color: var(--gold);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .moreChip {
+    min-height: 40px;
+  }
 }
 
 .moreChip:hover {
@@ -372,6 +393,10 @@
 
 /* ---- releases ---- */
 /* ---- quotes ---- */
+.quoteBox {
+  margin-top: 26px;
+}
+
 .quoteText {
   font-family: var(--font-display);
   font-size: 17px;
@@ -384,7 +409,10 @@
     min-height: 0;
   }
   .vnmenu {
-    position: static;
+    /* Stays positioned: the backdrop would otherwise paint over it. */
+    position: relative;
+    right: auto;
+    top: auto;
     flex-direction: row;
     gap: 18px;
     overflow-x: auto;
@@ -394,7 +422,7 @@
   }
   .vnmenu a {
     font-size: 18px;
-    padding: 4px 0;
+    padding: 10px 0;
   }
   .vnmenu a:hover {
     transform: none;
@@ -406,7 +434,7 @@
     padding: 34px 16px 28px;
   }
   .cover {
-    width: 160px;
+    width: 140px;
   }
   .title {
     font-size: 38px;

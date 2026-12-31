@@ -42,6 +42,7 @@ export function Quotes({ vnId }: { vnId: string }) {
       ) : (
         <>
           <Textbox
+            className={styles.quoteBox}
             name={
               quote.character && charPath ? (
                 <Link to={charPath}>{quote.character.name}</Link>

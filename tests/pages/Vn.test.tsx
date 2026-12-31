@@ -285,17 +285,25 @@ describe('VN page', () => {
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
   });
 
-  it('shows Add to list disabled with visible and tooltip reasons when anonymous', async () => {
+  it('sends signed-out readers to Config instead of a dead button', async () => {
     mockSession.mockReturnValue(anonymous());
     mockList.mockReturnValue(listWith([]));
     renderVn();
     await screen.findByRole('heading', { level: 1 });
-    const add = screen.getByRole('button', { name: 'Add to list' });
-    expect(add).toBeDisabled();
-    expect(add).toHaveAttribute('title', 'Connect your VNDB account in Config');
-    expect(add).toHaveAccessibleDescription(
-      'Connect your VNDB account in Config to add this to your list.',
+    expect(screen.queryByRole('button', { name: 'Add to list' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Connect VNDB to add this/ })).toHaveAttribute(
+      'href',
+      '/config',
     );
+  });
+
+  it('does not ask to connect while the saved account is still loading', async () => {
+    mockSession.mockReturnValue({ ...anonymous(), status: 'checking' });
+    mockList.mockReturnValue(listWith([]));
+    renderVn();
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('link', { name: /Connect VNDB/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add to list' })).toBeDisabled();
   });
 
   it('orders section navigation to match the page and includes Tags', async () => {

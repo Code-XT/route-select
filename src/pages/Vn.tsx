@@ -85,6 +85,7 @@ export function Vn() {
         vn={vn}
         entry={entry}
         signedIn={signedIn}
+        checking={session.status === 'checking'}
         canWrite={session.canWrite}
         hasGallery={screenshots.length > 0}
         hasRelations={relations.length > 0}

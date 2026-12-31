@@ -31,3 +31,10 @@
   margin-left: 4px;
   font-size: 11px;
 }
+
+@media (pointer: coarse) {
+  .chip {
+    min-height: 36px;
+    font-size: 13px;
+  }
+}

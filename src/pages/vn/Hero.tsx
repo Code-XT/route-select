@@ -11,6 +11,8 @@ export interface VnHeroProps {
   vn: Vn;
   entry: UlistEntry | undefined;
   signedIn: boolean;
+  /** The saved account is still being looked up. */
+  checking?: boolean;
   canWrite: boolean;
   hasGallery: boolean;
   hasRelations: boolean;
@@ -38,6 +40,7 @@ export function VnHero({
   vn,
   entry,
   signedIn,
+  checking = false,
   canWrite,
   hasGallery,
   hasRelations,
@@ -69,13 +72,8 @@ export function VnHero({
     { id: 'quotes', label: 'Quotes' },
   ];
 
-  const listDisabledReason = entry
-    ? null
-    : !signedIn
-      ? 'Connect your VNDB account in Config to add this to your list.'
-      : !canWrite
-        ? 'Your token can read but not edit your list.'
-        : null;
+  const listDisabledReason =
+    !entry && signedIn && !canWrite ? 'Your token can read but not edit your list.' : null;
 
   return (
     <header className={styles.hero}>
@@ -118,15 +116,15 @@ export function VnHero({
           {vn.developers && vn.developers.length > 0 && (
             <div className={styles.makers}>
               <span className="kicker">Developed by</span>
-              {vn.developers.map((dev, i) => (
+              {vn.developers.map((dev, i, all) => (
                 <span key={dev.id}>
-                  {i > 0 && ', '}
                   <Link
                     className="link"
                     to={entityPath(dev.id) ?? `/p/${dev.id.replace(/^p/, '')}`}
                   >
                     {dev.name}
                   </Link>
+                  {i < all.length - 1 && ','}
                 </span>
               ))}
             </div>
@@ -144,18 +142,15 @@ export function VnHero({
                   Edit
                 </button>
               </>
+            ) : !signedIn && !checking ? (
+              <Link className={styles.pillAction} to="/config">
+                Connect VNDB to add this to your list
+              </Link>
             ) : (
               <button
                 type="button"
                 className={styles.pillAction}
                 disabled={!signedIn || !canWrite}
-                title={
-                  !signedIn
-                    ? 'Connect your VNDB account in Config'
-                    : !canWrite
-                      ? 'Your token can read but not edit your list'
-                      : undefined
-                }
                 aria-describedby={listDisabledReason ? 'vn-list-hint' : undefined}
                 onClick={onEdit}
               >
