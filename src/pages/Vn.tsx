@@ -1,7 +1,8 @@
 import { useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { KanaError } from '../api/kana';
 import { getVn, qk } from '../api/queries';
+import { findVnCard } from '../prefetch';
 import { useListEdit } from '../list/editContext';
 import { useList } from '../list/useList';
 import { useSession } from '../session/SessionProvider';
@@ -29,11 +30,20 @@ export function Vn() {
   const list = useList();
   const signedIn = session.status === 'ready' && session.canRead;
 
-  const { data: vn, isLoading, isError, error, refetch } = useQuery({
+  const queryClient = useQueryClient();
+  const {
+    data: vn,
+    isLoading,
+    isError,
+    isPlaceholderData: partial,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: qk.vn(id),
     queryFn: () => getVn(id),
     enabled: n.length > 0,
     staleTime: 30 * 60 * 1000,
+    placeholderData: () => findVnCard(queryClient, id),
   });
 
   useVisit(`/v/${n}`, vn?.title, 'vn');
@@ -83,6 +93,7 @@ export function Vn() {
     <article className={styles.page}>
       <VnHero
         vn={vn}
+        partial={partial}
         entry={entry}
         signedIn={signedIn}
         checking={session.status === 'checking'}
@@ -92,16 +103,24 @@ export function Vn() {
         onEdit={() => openEdit({ id: vn.id, title: vn.title })}
       />
 
-      <div className="wrap">
-        <Story vn={vn} />
-        <Tags vn={vn} />
-        <CharacterSelect vnId={vn.id} />
-        <Gallery screenshots={screenshots} />
-        <RouteMap relations={relations} />
-        <Releases key={`r-${vn.id}`} vnId={vn.id} />
-        <StaffList vn={vn} />
-        <Quotes key={`q-${vn.id}`} vnId={vn.id} />
-      </div>
+      {partial ? (
+        <div className="wrap" aria-busy="true">
+          <Textbox name="Story">
+            <p className="muted">Opening the story…</p>
+          </Textbox>
+        </div>
+      ) : (
+        <div className="wrap">
+          <Story vn={vn} />
+          <Tags vn={vn} />
+          <CharacterSelect vnId={vn.id} />
+          <Gallery screenshots={screenshots} />
+          <RouteMap relations={relations} />
+          <Releases key={`r-${vn.id}`} vnId={vn.id} />
+          <StaffList vn={vn} />
+          <Quotes key={`q-${vn.id}`} vnId={vn.id} />
+        </div>
+      )}
 
     </article>
   );

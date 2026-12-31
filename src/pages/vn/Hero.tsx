@@ -10,6 +10,8 @@ import styles from './vn.module.css';
 
 export interface VnHeroProps {
   vn: Vn;
+  /** Only the search card's details are known so far. */
+  partial?: boolean;
   entry: UlistEntry | undefined;
   signedIn: boolean;
   /** The saved account is still being looked up. */
@@ -24,6 +26,7 @@ const LENGTH_WORDS = ['', 'very short', 'short', 'medium', 'long', 'very long'];
 
 export function VnHero({
   vn,
+  partial = false,
   entry,
   signedIn,
   checking = false,
@@ -66,6 +69,8 @@ export function VnHero({
       <header className={styles.hero}>
         {backdrop ? (
           <div className={styles.shot} data-hero-bg="image">
+            {/* The small copy shows at once; the full one covers it when it arrives. */}
+            {backdrop.thumbnail && <img src={backdrop.thumbnail} alt="" aria-hidden="true" />}
             <img src={backdrop.url} alt="" aria-hidden="true" />
           </div>
         ) : (
@@ -158,7 +163,7 @@ export function VnHero({
           </div>
         </div>
       </header>
-      <SectionMenu items={menu} />
+      {!partial && <SectionMenu items={menu} />}
     </>
   );
 }

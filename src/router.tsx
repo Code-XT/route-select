@@ -9,6 +9,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { PERSIST_MAX_AGE, persister, queryClient, shouldPersist } from './queryClient';
 import { SessionProvider } from './session/SessionProvider';
 import { AppShell } from './layout/AppShell';
+import { prefetchPath } from './prefetch';
 import { NotFound } from './pages/NotFound';
 import { RouteErrorBoundary } from './pages/RouteErrorBoundary';
 import { Home } from './pages/Home';
@@ -33,6 +34,7 @@ const page = {
 
 /** Fetches the other pages while the reader is still on the first one. */
 export function warmPages(): void {
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
   // A failed download is retried by the router when the page is opened.
   for (const load of Object.values(page)) void load().catch(() => undefined);
 }
@@ -90,6 +92,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <PersistQueryClientProvider
       client={queryClient}
+      // A direct link asks for its data alongside its code, once the saved copy is checked.
+      onSuccess={() => prefetchPath(queryClient, window.location.pathname)}
       persistOptions={{
         persister,
         maxAge: PERSIST_MAX_AGE,
