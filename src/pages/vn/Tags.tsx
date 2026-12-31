@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { entityPath } from '../../api/ids';
 import type { Vn } from '../../api/types';
-import { isSpoiler, visibleBySpoiler } from '../../content/spoilers';
+import { byRelevance, isSpoiler, visibleBySpoiler } from '../../content/spoilers';
 import { useSettings } from '../../settings/settings';
 import { Chip } from '../../ui/Chip';
 import { Section } from '../../ui/Section';
@@ -14,7 +14,7 @@ export function Tags({ vn }: { vn: Vn }) {
   const [expanded, setExpanded] = useState(false);
   const level = settings.spoilerLevel;
 
-  const tags = useMemo(() => visibleBySpoiler(vn.tags ?? [], level), [vn.tags, level]);
+  const tags = useMemo(() => visibleBySpoiler(vn.tags ?? [], level).sort(byRelevance), [vn.tags, level]);
 
   if (tags.length === 0) return null;
 

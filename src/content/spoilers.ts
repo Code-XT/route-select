@@ -8,6 +8,17 @@ export function visibleBySpoiler<T extends { spoiler: number }>(
   return items.filter((item) => !(item.spoiler >= 2 && level < 2));
 }
 
+const TAG_ORDER: Record<string, number> = { cont: 0, tech: 1, ero: 2 };
+
+/** What a story is about comes first, then how it is built; strongest tags lead. */
+export function byRelevance(
+  a: { category?: string | null; rating: number },
+  b: { category?: string | null; rating: number },
+): number {
+  const order = (t: { category?: string | null }) => TAG_ORDER[t.category ?? 'cont'] ?? 0;
+  return order(a) - order(b) || b.rating - a.rating;
+}
+
 /** Whether an item (already visible) should be blurred/hidden behind a spoiler veil. */
 export function isSpoiler(item: { spoiler: number }, level: SpoilerLevel): boolean {
   return item.spoiler > level;

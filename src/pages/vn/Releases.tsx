@@ -66,7 +66,7 @@ export function Releases({ vnId }: { vnId: string }) {
                   ...(r.platforms ?? []).map(platformFlag),
                 ];
                 const producers = r.producers ?? [];
-                const notes = [minageLabel(r.minage), r.official ? 'official' : null]
+                const notes = [r.minage == null ? null : minageLabel(r.minage), r.official ? 'official' : null]
                   .filter(Boolean)
                   .join(' · ');
                 return (
