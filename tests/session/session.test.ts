@@ -12,6 +12,7 @@ import {
   connect,
   disconnect,
   getSession,
+  restoreFromStored,
 } from '../../src/session/session';
 import { updateSettings } from '../../src/settings/settings';
 
@@ -75,5 +76,15 @@ describe('session', () => {
     expect(getSession().status).toBe('anonymous');
     const provider = mockProvider.mock.calls.at(-1)![0] as () => string | null;
     expect(provider()).toBeNull();
+  });
+
+  it('keeps the stored token when VNDB is unreachable, and drops it on a 401', async () => {
+    localStorage.setItem(TOKEN_KEY, 'abc');
+    mockFetch.mockRejectedValueOnce(new TypeError('offline'));
+    await restoreFromStored();
+    expect(localStorage.getItem(TOKEN_KEY)).toBe('abc');
+    mockFetch.mockRejectedValueOnce({ status: 401 });
+    await restoreFromStored();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
   });
 });

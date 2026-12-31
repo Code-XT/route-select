@@ -1,12 +1,18 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { forgetPrivateData } from '../queryClient';
 import {
   connect as sessionConnect,
-  disconnect as sessionDisconnect,
+  disconnect as endSession,
   getSession,
   restoreFromStored,
   subscribeSession,
   type Session,
 } from './session';
+
+function sessionDisconnect(): void {
+  endSession();
+  forgetPrivateData();
+}
 
 export interface SessionContextValue extends Session {
   connect: (token: string) => Promise<Session>;

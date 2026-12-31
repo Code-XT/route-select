@@ -6,7 +6,7 @@ import {
 } from 'react-router-dom';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { PERSIST_MAX_AGE, persister, queryClient } from './queryClient';
+import { PERSIST_MAX_AGE, persister, queryClient, shouldPersist } from './queryClient';
 import { SessionProvider } from './session/SessionProvider';
 import { AppShell } from './layout/AppShell';
 import { NotFound } from './pages/NotFound';
@@ -82,7 +82,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         persister,
         maxAge: PERSIST_MAX_AGE,
         dehydrateOptions: {
-          shouldDehydrateQuery: (query) => query.state.status === 'success',
+          shouldDehydrateQuery: shouldPersist,
         },
       }}
     >

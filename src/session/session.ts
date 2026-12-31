@@ -66,6 +66,7 @@ function initialSession(): Session {
 }
 
 let current: Session = initialSession();
+let lastFailureWasAuth = false;
 const listeners = new Set<() => void>();
 
 export function getSession(): Session {
@@ -106,11 +107,12 @@ export async function connect(token: string): Promise<Session> {
     const user = await kanaFetch<AuthInfo>('/authinfo', { token: trimmed });
     const ready = buildReady(trimmed, user);
     storeToken(trimmed);
-    setSession(ready);
+    // The provider goes first: subscribers may start list requests right away.
     setTokenProvider(() => trimmed);
+    setSession(ready);
     return ready;
-  } catch {
-    // 401 and transient failures both leave us without a usable session.
+  } catch (err) {
+    lastFailureWasAuth = (err as { status?: number } | null)?.status === 401;
     const invalid: Session = { ...ANONYMOUS, status: 'invalid' };
     setSession(invalid);
     return invalid;
@@ -129,9 +131,8 @@ export function restoreFromStored(): Promise<Session | null> {
   const token = readStoredToken();
   if (!token) return Promise.resolve(null);
   return connect(token).then((s) => {
-    if (s.status !== 'ready') {
-      clearStoredToken();
-    }
+    // A dropped connection or a throttle must not sign anyone out for good.
+    if (s.status !== 'ready' && lastFailureWasAuth) clearStoredToken();
     return s;
   });
 }
