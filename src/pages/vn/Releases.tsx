@@ -23,6 +23,12 @@ import styles from './releases.module.css';
 
 const LANG_KEY = 'rs-release-lang';
 const COLLAPSED_COUNT = 4;
+/** Editions stack tall on a phone, so fewer are shown at first. */
+const COLLAPSED_ON_PHONE = 2;
+
+const collapsedCount = () =>
+  window.matchMedia?.('(max-width: 720px)').matches ? COLLAPSED_ON_PHONE : COLLAPSED_COUNT;
+
 const LANGUAGES_SHOWN = 6;
 
 function savedLanguage(): string | null {
@@ -120,7 +126,8 @@ function Edition({ release, lang }: { release: Release; lang: string }) {
 
 function Editions({ releases, lang, title }: { releases: Release[]; lang: string; title: string }) {
   const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? releases : releases.slice(0, COLLAPSED_COUNT);
+  const [collapsed] = useState(collapsedCount);
+  const shown = expanded ? releases : releases.slice(0, collapsed);
   return (
     <>
       <ul className={styles.editions}>
@@ -128,7 +135,7 @@ function Editions({ releases, lang, title }: { releases: Release[]; lang: string
           <Edition key={r.id} release={r} lang={lang} />
         ))}
       </ul>
-      {releases.length > COLLAPSED_COUNT && (
+      {releases.length > collapsed && (
         <button
           type="button"
           className="btn small"
