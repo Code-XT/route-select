@@ -2,7 +2,8 @@ import { usePageTitle } from '../layout/usePageTitle';
 import { useState, type FormEvent } from 'react';
 import { DEFAULT_SETTINGS, useSettings, type Settings } from '../settings/settings';
 import { useSession } from '../session/SessionProvider';
-import type { Session } from '../session/session';
+import { applyRemember, readStoredToken, type Session } from '../session/session';
+import { rewriteSavedCache } from '../queryClient';
 import styles from './Config.module.css';
 
 interface Preset {
@@ -86,6 +87,7 @@ export function Config() {
   const [showToken, setShowToken] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState(false);
+  const [unreachable, setUnreachable] = useState(false);
   const [connected, setConnected] = useState<Session | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
@@ -96,6 +98,8 @@ export function Config() {
       : connected?.status === 'ready'
         ? connected
         : null;
+
+  const savedToken = readStoredToken();
 
   async function handleConnect(e: FormEvent) {
     e.preventDefault();
@@ -111,6 +115,7 @@ export function Config() {
         setToken('');
       } else if (result) {
         setError(true);
+        setUnreachable(Boolean(result.unreachable));
       }
     } catch {
       setError(true);
@@ -199,7 +204,19 @@ export function Config() {
           </div>
           {(error || (!account && session.status === 'invalid')) && (
             <p className={styles.error} role="alert">
-              VNDB didn&apos;t accept that token
+              {(error ? unreachable : session.unreachable)
+                ? "Couldn't reach VNDB to check your token. Check your connection and try again."
+                : "VNDB didn't accept that token"}
+              {!error && session.unreachable && savedToken && (
+                <button
+                  type="button"
+                  className="btn small"
+                  style={{ marginLeft: 10 }}
+                  onClick={() => void session.connect(savedToken)}
+                >
+                  Try again
+                </button>
+              )}
             </p>
           )}
           <p className={styles.hint}>
@@ -216,13 +233,17 @@ export function Config() {
           <input
             type="checkbox"
             checked={settings.rememberToken}
-            onChange={(e) => update({ rememberToken: e.target.checked })}
+            onChange={(e) => {
+              update({ rememberToken: e.target.checked });
+              applyRemember();
+              rewriteSavedCache();
+            }}
           />
           Remember on this device
         </label>
         <p className={styles.hint}>
-          On: the token stays in this browser&apos;s local storage. Off: it is kept only
-          for this tab&apos;s session and forgotten when the tab closes.
+          On: you stay signed in on this browser. Off: your token is forgotten when this
+          tab closes, and your list isn&apos;t saved on this device.
         </p>
       </section>
 

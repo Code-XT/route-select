@@ -9,6 +9,7 @@ import { kanaFetch, setTokenProvider } from '../../src/api/kana';
 import {
   TOKEN_KEY,
   __resetSessionForTests,
+  applyRemember,
   connect,
   disconnect,
   getSession,
@@ -86,5 +87,21 @@ describe('session', () => {
     mockFetch.mockRejectedValueOnce({ status: 401 });
     await restoreFromStored();
     expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+  });
+
+  it('moves the token out of localStorage when Remember is switched off', async () => {
+    mockFetch.mockResolvedValue({ id: 'u3', username: 'ayo', permissions: ['listread'] });
+    await connect('abc');
+    updateSettings({ rememberToken: false });
+    applyRemember();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe('abc');
+  });
+
+  it('tells an unreachable VNDB from a refused token', async () => {
+    mockFetch.mockRejectedValueOnce(new TypeError('offline'));
+    expect((await connect('abc')).unreachable).toBe(true);
+    mockFetch.mockRejectedValueOnce({ status: 401 });
+    expect((await connect('abc')).unreachable).toBe(false);
   });
 });

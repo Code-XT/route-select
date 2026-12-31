@@ -10,6 +10,8 @@ export interface Session {
   user: AuthInfo | null;
   canRead: boolean;
   canWrite: boolean;
+  /** `invalid` only because VNDB couldn't be asked; the token may be fine. */
+  unreachable?: boolean;
 }
 
 export const TOKEN_KEY = 'rs-token';
@@ -52,6 +54,12 @@ export function storeToken(token: string): void {
     session?.setItem(TOKEN_KEY, token);
     local?.removeItem(TOKEN_KEY);
   }
+}
+
+/** Moves a connected token to wherever the "Remember" setting now says it belongs. */
+export function applyRemember(): void {
+  const token = current.token ?? readStoredToken();
+  if (token && current.status !== 'invalid') storeToken(token);
 }
 
 export function clearStoredToken(): void {
@@ -113,7 +121,11 @@ export async function connect(token: string): Promise<Session> {
     return ready;
   } catch (err) {
     lastFailureWasAuth = (err as { status?: number } | null)?.status === 401;
-    const invalid: Session = { ...ANONYMOUS, status: 'invalid' };
+    const invalid: Session = {
+      ...ANONYMOUS,
+      status: 'invalid',
+      unreachable: !lastFailureWasAuth,
+    };
     setSession(invalid);
     return invalid;
   }
