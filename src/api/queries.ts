@@ -1,4 +1,4 @@
-import { kanaFetch } from './kana';
+import { KanaError, kanaFetch } from './kana';
 import {
   CHAR_CARD,
   CHAR_PAGE,
@@ -78,6 +78,12 @@ export function searchEntities<T = unknown>(
   if (opts.reverse !== undefined) body.reverse = opts.reverse;
   if (opts.page !== undefined) body.page = opts.page;
   if (opts.count ?? true) body.count = true;
+  if (kind === 'release' && opts.sort === 'released' && opts.reverse) {
+    // Newest means newest already out; VNDB dates unannounced releases after all others.
+    body.filters = q
+      ? ['and', ['search', '=', q], ['released', '<=', isoDate(new Date())]]
+      : ['released', '<=', isoDate(new Date())];
+  }
   if (kind === 'staff') {
     // Staff entries can appear once per alias; restrict to main aliases unless caller overrides sort.
     body.filters = ['and', ['search', '=', q], ['ismain', '=', 1]];
@@ -86,9 +92,11 @@ export function searchEntities<T = unknown>(
 }
 
 async function getById<T>(endpoint: string, id: string, fields: string): Promise<T> {
+  // Ids that VNDB would reject, or doesn't have, are both simply missing pages.
+  if (!/^[a-z]\d{1,9}$/.test(id)) throw new KanaError(404, id);
   const res = await query<T>(endpoint, { filters: ['id', '=', id], fields, results: 1 });
   const item = res.results[0];
-  if (!item) throw new Error(`Nothing found for ${id}`);
+  if (!item) throw new KanaError(404, id);
   return item;
 }
 
