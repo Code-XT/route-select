@@ -13,10 +13,12 @@ export interface TypewriterProps {
   text: string;
   speed?: 'slow' | 'normal' | 'fast' | 'instant';
   onDone?: () => void;
+  /** Show the whole line now, for a parent that handles its own clicks and keys. */
+  complete?: boolean;
   className?: string;
 }
 
-export function Typewriter({ text, speed, onDone, className }: TypewriterProps) {
+export function Typewriter({ text, speed, onDone, complete: forced, className }: TypewriterProps) {
   const [settings] = useSettings();
   const osReduced = usePrefersReducedMotion();
   const effective = speed ?? settings.textSpeed;
@@ -62,6 +64,10 @@ export function Typewriter({ text, speed, onDone, className }: TypewriterProps) 
     setCount(text.length);
   }, [text.length]);
 
+  useEffect(() => {
+    if (forced) complete();
+  }, [forced, complete]);
+
   return (
     <span
       className={`${styles.text} ${className ?? ''}`}
@@ -72,7 +78,6 @@ export function Typewriter({ text, speed, onDone, className }: TypewriterProps) 
           complete();
         }
       }}
-      tabIndex={0}
       title="Click or press Space to finish"
     >
       {text.slice(0, count)}

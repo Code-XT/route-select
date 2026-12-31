@@ -1,116 +1,146 @@
-.page {
-  padding-top: 26px;
-  padding-bottom: 48px;
+/* A full-screen scene: header, choices in the middle, dialogue at the bottom.
+   The negative margin lets it run under the quick menu. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-bottom: -110px;
+  padding: 20px 28px 88px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage > :global(*) {
+  z-index: 1;
+}
+
+.stage > [data-time] {
+  --lift: 190px;
+  z-index: 0;
 }
 
 .head {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 14px;
-  font-size: 12px;
-  color: var(--mist);
+  text-shadow: 0 1px 6px rgba(13, 10, 28, 0.8);
 }
 
 .back {
-  color: var(--mist);
-  font-size: 12px;
+  font-size: 13px;
+  padding: 6px 0;
 }
 
 .back:hover {
-  color: var(--peach);
+  color: var(--gold);
 }
 
 .progress {
-  font-size: 10.5px;
-  letter-spacing: 0.3em;
-  color: var(--peach);
-  margin-left: auto;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 20px;
-  align-items: start;
-}
-
-.scene {
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid #2f2756;
-  background:
-    linear-gradient(180deg, rgba(42, 33, 80, 0.7), rgba(106, 67, 120, 0.55) 55%, rgba(199, 120, 138, 0.5)),
-    #1b1636;
-  padding: 26px 22px 22px;
-  min-height: 380px;
   display: flex;
-  flex-direction: column;
-  gap: 26px;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.pips {
+  display: flex;
+  gap: 6px;
+}
+
+.pips i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--paper);
+  transform: rotate(45deg);
+  transition: background 0.4s;
+}
+
+.pips i[data-on='true'] {
+  background: var(--gold);
+  border-color: var(--gold);
 }
 
 .choices {
+  position: relative;
+  flex: 1;
   display: flex;
+  align-items: center;
   justify-content: center;
+  padding: 24px 0;
 }
 
-.stage {
-  margin-top: auto;
+.dialogue {
+  position: relative;
   width: 100%;
-  max-width: 760px;
-  margin-left: auto;
-  margin-right: auto;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 .lineBox {
-  min-height: 96px;
   cursor: pointer;
 }
 
 .line {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 19px;
   line-height: 1.65;
-  min-height: 1.65em;
+  min-height: 3.3em;
 }
 
-.hintRow {
+.controls {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.hint {
+  margin-right: auto;
+  text-shadow: 0 1px 6px rgba(13, 10, 28, 0.9);
+}
+
+.controls button {
+  background: rgba(13, 10, 28, 0.72);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--paper);
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.controls button:hover:not(:disabled) {
+  color: var(--gold);
+  border-color: var(--line);
+}
+
+.controls button:disabled {
+  color: #8d84ad;
+  cursor: default;
+}
+
+.controls button[aria-pressed='true'] {
+  background: var(--peach);
+  color: var(--night);
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
-  margin-top: 10px;
-  font-size: 11px;
-  color: var(--mist);
-}
-
-.log {
-  background: rgba(19, 15, 38, 0.7);
-  border: 1px solid var(--border-soft);
-  border-radius: 14px;
-  padding: 14px 16px;
-  max-height: 520px;
-  overflow-y: auto;
-}
-
-.log h2 {
-  font-family: var(--font-display);
-  font-size: 16px;
-  margin: 0 0 10px;
-}
-
-.logEmpty {
-  font-size: 12px;
-  color: var(--mist);
-  line-height: 1.6;
+  margin-top: 14px;
 }
 
 .logEntry {
   border-top: 1px dashed var(--border-hard);
-  padding: 10px 0;
-  font-size: 12px;
-  line-height: 1.55;
-  color: #d6cdea;
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .logEntry:first-of-type {
@@ -125,8 +155,7 @@
 .logWho {
   color: var(--peach);
   font-family: var(--font-display);
-  font-size: 12px;
-  margin-right: 4px;
+  margin-right: 8px;
 }
 
 .logAnswer {
@@ -134,25 +163,61 @@
 }
 
 /* ---- ending ---- */
-.ending {
-  padding-top: 8px;
+.endingHead {
+  position: relative;
+  isolation: isolate;
+  min-height: 62vh;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 74px;
 }
 
-.endingHead {
-  margin-bottom: 20px;
+.endingHead > [data-time] {
+  z-index: -2;
+}
+
+/* Keeps the title readable on any sky and melts the scene into the page. */
+.endingHead::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(21, 17, 42, 0.1) 20%, rgba(21, 17, 42, 0.72) 68%, var(--night));
+}
+
+/* The curtain: black, then the ending. Plays once per ending. */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #07050f;
+  pointer-events: none;
+  opacity: 0;
+  animation: curtain 1.7s ease both;
+}
+
+@keyframes curtain {
+  0%,
+  35% {
+    opacity: 1;
+  }
+}
+
+.endingTitle {
+  width: 100%;
 }
 
 .endingKicker {
   font-family: var(--font-display);
-  font-size: 13px;
-  letter-spacing: 0.28em;
+  font-size: 17px;
+  letter-spacing: 0.12em;
   color: var(--gold);
   margin-bottom: 10px;
 }
 
 .endingHead h1 {
   font-family: var(--font-display);
-  font-size: clamp(32px, 5vw, 52px);
+  font-size: clamp(34px, 6vw, 68px);
   line-height: 1.08;
   margin: 0;
   overflow-wrap: anywhere;
@@ -167,6 +232,8 @@
 }
 
 .endingGrid {
+  position: relative;
+  margin-top: -44px;
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
   gap: 28px;
@@ -230,16 +297,17 @@
 }
 
 .badEnd {
+  position: relative;
   max-width: 720px;
-  margin: 24px auto 0;
+  margin: auto;
   text-align: center;
 }
 
 .badEndKicker {
   font-family: var(--font-display);
-  font-size: 13px;
-  letter-spacing: 0.35em;
-  color: #f0c6cf;
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  color: #ff9c8a;
   margin-bottom: 10px;
 }
 
@@ -257,20 +325,6 @@
   margin-top: 18px;
 }
 
-.loadingBox {
-  max-width: 640px;
-  margin: 30px auto 0;
-}
-
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .log {
-    max-height: none;
-  }
-}
-
 @media (max-width: 640px) {
   .endingGrid {
     grid-template-columns: minmax(0, 1fr);
@@ -279,7 +333,20 @@
     width: 190px;
     margin: 0 auto;
   }
-  .scene {
-    padding: 18px 14px;
+  .stage {
+    padding: 14px 14px 68px;
+  }
+  .line {
+    font-size: 17px;
+  }
+  .hint {
+    display: none;
+  }
+  .controls button {
+    flex: 1;
+    padding: 9px 4px;
+  }
+  .choices {
+    padding: 14px 0;
   }
 }

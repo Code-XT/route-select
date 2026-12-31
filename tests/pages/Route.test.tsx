@@ -79,11 +79,11 @@ function listResult(entries: UlistEntry[] = []): UseListResult {
   };
 }
 
-function renderRoute() {
+function renderRoute(at = '/discover/route') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/discover/route']}>
+      <MemoryRouter initialEntries={[at]}>
         <Routes>
           <RouterRoute path="/discover/route" element={<Route />} />
         </Routes>
@@ -93,7 +93,23 @@ function renderRoute() {
 }
 
 function pressDigit(n: number) {
-  fireEvent.keyDown(window, { key: String(n) });
+  fireEvent.keyDown(document.body, { key: String(n) });
+}
+
+/** Reads on until the choices are up. */
+function readOn() {
+  for (let i = 0; i < 12 && !screen.queryByRole('group', { name: 'Choices' }); i += 1) {
+    fireEvent.keyDown(document.body, { key: ' ' });
+  }
+}
+
+/** Plays the whole route, answering `n` each time, up to the ending. */
+function playThrough(n: number) {
+  for (let i = 0; i < 5; i += 1) {
+    readOn();
+    pressDigit(n);
+  }
+  fireEvent.keyDown(document.body, { key: ' ' });
 }
 
 describe('New Game route', () => {
@@ -112,8 +128,8 @@ describe('New Game route', () => {
     expect(screen.getByText('CHOICE 1 / 5')).toBeInTheDocument();
     expect(screen.getByText('Yuzu')).toBeInTheDocument();
 
+    readOn();
     pressDigit(2);
-    expect(screen.getByText('CHOICE 2 / 5')).toBeInTheDocument();
 
     const saved = JSON.parse(localStorage.getItem('rs-route-save') ?? '{}') as {
       step: number;
@@ -121,7 +137,57 @@ describe('New Game route', () => {
     };
     expect(saved.step).toBe(1);
     expect(saved.picks).toEqual(['warm']);
-    expect(screen.getByText('Something warm. Nobody dies.')).toBeInTheDocument();
+    // Yuzu answers before the next question comes up.
+    expect(screen.getAllByText(/keep the knives in the drawer/).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('group', { name: 'Choices' })).toBeNull();
+    fireEvent.keyDown(document.body, { key: ' ' });
+    expect(screen.getByText('CHOICE 2 / 5')).toBeInTheDocument();
+  });
+
+  it('finishes a line before moving on, by click or key', () => {
+    updateSettings({ textSpeed: 'slow' });
+    renderRoute();
+    const first = /a reader with opinions/;
+    const box = screen.getByTitle(/finish/i);
+    fireEvent.click(box);
+    expect(box.textContent).toMatch(first);
+    fireEvent.click(box);
+    expect(screen.getByTitle(/finish/i).textContent).not.toMatch(first);
+  });
+
+  it('keeps an "any" answer when a half-played route is resumed', () => {
+    localStorage.setItem(
+      'rs-route-save',
+      JSON.stringify({ step: 3, picks: ['cry', 'any', 'any'] }),
+    );
+    renderRoute();
+    expect(screen.getByText('CHOICE 4 / 5')).toBeInTheDocument();
+    expect(screen.getAllByText(/I kept your place/).length).toBeGreaterThan(0);
+  });
+
+  it('starts over when the last route was finished', () => {
+    localStorage.setItem(
+      'rs-route-save',
+      JSON.stringify({ step: 5, picks: ['cry', 'any', 'any', 'either', 'any'] }),
+    );
+    renderRoute();
+    expect(screen.getByText('CHOICE 1 / 5')).toBeInTheDocument();
+    expect(mockVnByFilters).not.toHaveBeenCalled();
+  });
+
+  it('returns to the same ending from its address, and New Game leaves it', async () => {
+    localStorage.setItem(
+      'rs-route-save',
+      JSON.stringify({ step: 5, picks: ['cry', 'any', 'any', 'either', 'any'] }),
+    );
+    mockVnByFilters.mockResolvedValue({
+      results: [vn('v2', 'Second'), vn('v3', 'Third'), vn('v4', 'Fourth')],
+      more: false,
+    });
+    renderRoute('/discover/route?ending=v3');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Third' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'New Game' }));
+    expect(screen.getByText('CHOICE 1 / 5')).toBeInTheDocument();
   });
 
   it('after the fifth pick queries VNDB and shows the ending title', async () => {
@@ -130,7 +196,7 @@ describe('New Game route', () => {
       more: false,
     });
     renderRoute();
-    for (let i = 0; i < 5; i += 1) pressDigit(2);
+    playThrough(2);
 
     expect(await screen.findByRole('heading', { level: 1, name: "Summer's Second Act" })).toBeInTheDocument();
     expect(await screen.findByText(/^ENDING 01 · The .+ Route$/)).toBeInTheDocument();
@@ -157,7 +223,7 @@ describe('New Game route', () => {
       more: false,
     });
     renderRoute();
-    for (let i = 0; i < 5; i += 1) pressDigit(2);
+    playThrough(2);
     const wishlist = await screen.findByRole('button', { name: 'Save to Wishlist' });
     fireEvent.click(wishlist);
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
@@ -175,7 +241,7 @@ describe('New Game route', () => {
       more: false,
     });
     renderRoute();
-    for (let i = 0; i < 5; i += 1) pressDigit(2);
+    playThrough(2);
     await screen.findByRole('heading', { level: 1, name: "Summer's Second Act" });
     expect(screen.queryByRole('button', { name: 'Save to Wishlist' })).toBeNull();
   });
@@ -183,13 +249,14 @@ describe('New Game route', () => {
   it('shows BAD END on zero results and Load last choice returns to step 5', async () => {
     mockVnByFilters.mockResolvedValue({ results: [], more: false });
     renderRoute();
-    for (let i = 0; i < 5; i += 1) pressDigit(2);
+    playThrough(2);
 
     expect(await screen.findByText('BAD END')).toBeInTheDocument();
     expect(screen.getByRole('alert').textContent).toMatch(/route around zero results/i);
 
     fireEvent.click(screen.getByRole('button', { name: 'Load last choice' }));
     expect(screen.getByText('CHOICE 5 / 5')).toBeInTheDocument();
+    readOn();
     expect(screen.getByText('English, please.')).toBeInTheDocument();
     expect(screen.queryByText('BAD END')).toBeNull();
   });
@@ -214,17 +281,20 @@ describe('New Game route', () => {
       more: false,
     });
     renderRoute();
-    for (let i = 0; i < 5; i += 1) pressDigit(2);
+    playThrough(2);
 
-    const heading = await screen.findByRole('heading', { level: 1 });
+    await screen.findByRole('article', { name: 'Ending' });
+    const heading = screen.getByRole('heading', { level: 1 });
     expect(['Second Choice', 'Third Choice']).toContain(heading.textContent);
     const first = heading.textContent;
-    fireEvent.click(screen.getByRole('button', { name: 'Load last choice' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show me another' }));
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 }).textContent).not.toBe(first);
     });
     expect(screen.getByRole('heading', { level: 1 }).textContent).not.toBe('Already Read');
     expect(listEndings()).toHaveLength(2);
+    // Both candidates have been shown, so there is no third to offer.
+    expect(screen.queryByRole('button', { name: 'Show me another' })).toBeNull();
   });
 
   it('gives Yuzu a teasing line when the ending is already on the list', async () => {
@@ -247,7 +317,7 @@ describe('New Game route', () => {
       more: false,
     });
     renderRoute();
-    for (let i = 0; i < 5; i += 1) pressDigit(2);
+    playThrough(2);
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Not On List' }),
     ).toBeInTheDocument();
@@ -273,7 +343,7 @@ describe('New Game route', () => {
       more: false,
     });
     renderRoute();
-    for (let i = 0; i < 5; i += 1) pressDigit(2);
+    playThrough(2);
     expect(await screen.findByText(/Same studio as "Dropped Story", which you dropped/)).toBeInTheDocument();
   });
 });

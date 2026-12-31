@@ -82,7 +82,7 @@ export const routeScript: RouteStep[] = [
   {
     id: 'length',
     lines: [
-      "Okay, length doesn't scare you, noted. Now the important part...",
+      'Next, the practical part.',
       'How many evenings am I taking from you?',
     ],
     choices: [
@@ -151,7 +151,7 @@ export const routeScript: RouteStep[] = [
   {
     id: 'fame',
     lines: [
-      'Last one — how famous should your next obsession be?',
+      'Almost there. How famous should your next obsession be?',
       "Hidden gem, or something everyone's already cried about?",
     ],
     choices: [
@@ -182,7 +182,8 @@ export const routeScript: RouteStep[] = [
   {
     id: 'language',
     lines: [
-      "Fine, I'll fetch you a list of candidates. One more thing — can you read English?",
+      "Last one, then I go and fetch your route.",
+      'Does it have to be in English?',
     ],
     choices: [
       {
@@ -201,8 +202,10 @@ export const routeScript: RouteStep[] = [
   },
 ];
 
-export function findChoice(key: string): RouteChoice | undefined {
-  for (const step of routeScript) {
+/** Keys such as "any" repeat across steps, so pass the step when it is known. */
+export function findChoice(key: string, stepIndex?: number): RouteChoice | undefined {
+  const steps = stepIndex == null ? routeScript : routeScript.slice(stepIndex, stepIndex + 1);
+  for (const step of steps) {
     const hit = step.choices.find((choice) => choice.key === key);
     if (hit) return hit;
   }

@@ -4,10 +4,12 @@ import { entityPath } from '../../api/ids';
 import type { UlistEntry, Vn } from '../../api/types';
 import { BBCode } from '../../bbcode/Render';
 import { lengthLabel, ratingText, yearOf } from '../../content/format';
-import { isSpoiler, visibleBySpoiler } from '../../content/spoilers';
+import { byRelevance, isSpoiler, visibleBySpoiler } from '../../content/spoilers';
 import { endingName, unlockEnding, type Ending, type EndingVia } from '../../discover/endings';
 import { toDraft } from '../../list/diff';
 import { useList } from '../../list/useList';
+import { Scene } from '../../scene/Scene';
+import { DEFAULT_SCENE, type SceneState } from '../../scene/sceneState';
 import { useSession } from '../../session/SessionProvider';
 import { useSettings } from '../../settings/settings';
 import { Chip } from '../../ui/Chip';
@@ -20,7 +22,11 @@ export interface EndingScreenProps {
   byVn: Map<string, UlistEntry>;
   via?: EndingVia;
   runId?: string;
+  scene?: SceneState;
+  /** Another ending from the same answers. Leave out when there is none. */
   onReroll?: () => void;
+  onStepBack?: () => void;
+  onRestart?: () => void;
 }
 
 function yuzuComment(vn: Vn, byVn: Map<string, UlistEntry>): string {
@@ -45,7 +51,16 @@ function yuzuComment(vn: Vn, byVn: Map<string, UlistEntry>): string {
   )} — I have taste, you know.`;
 }
 
-export function EndingScreen({ vn, byVn, via = 'route', runId, onReroll }: EndingScreenProps) {
+export function EndingScreen({
+  vn,
+  byVn,
+  via = 'route',
+  runId,
+  scene = DEFAULT_SCENE,
+  onReroll,
+  onStepBack,
+  onRestart,
+}: EndingScreenProps) {
   const [settings] = useSettings();
   const session = useSession();
   const list = useList();
@@ -92,7 +107,10 @@ export function EndingScreen({ vn, byVn, via = 'route', runId, onReroll }: Endin
   }
 
   const level = settings.spoilerLevel;
-  const tags = visibleBySpoiler(vn.tags ?? [], level).slice(0, 12);
+  const tags = visibleBySpoiler(vn.tags ?? [], level)
+    .filter((tag) => tag.category !== 'ero')
+    .sort(byRelevance)
+    .slice(0, 12);
   const n = vn.id.replace(/^v/, '');
   const comment = yuzuComment(vn, byVn);
   const kicker = `ENDING ${String(ending?.no ?? 0).padStart(2, '0')} · ${
@@ -102,13 +120,17 @@ export function EndingScreen({ vn, byVn, via = 'route', runId, onReroll }: Endin
   return (
     <article className={styles.ending} aria-label="Ending">
       <header className={styles.endingHead}>
-        <div className={styles.endingKicker}>{kicker}</div>
-        <h1>{vn.title}</h1>
-        {vn.alttitle && <div className={styles.altTitle}>{vn.alttitle}</div>}
+        <Scene {...scene} />
+        <div key={vn.id} className={styles.curtain} />
+        <div className={`wrap ${styles.endingTitle}`}>
+          <div className={styles.endingKicker}>{kicker}</div>
+          <h1>{vn.title}</h1>
+          {vn.alttitle && <div className={styles.altTitle}>{vn.alttitle}</div>}
+        </div>
       </header>
 
-      <div className={styles.endingGrid}>
-        <Cover image={vn.image} alt={vn.title} ratio="3/4" tilt className={styles.endingCover} />
+      <div className={`wrap ${styles.endingGrid}`}>
+        <Cover image={vn.image} alt={vn.title} ratio="3/4" full tilt className={styles.endingCover} />
 
         <div className={styles.endingBody}>
           <div className={styles.facts}>
@@ -160,6 +182,9 @@ export function EndingScreen({ vn, byVn, via = 'route', runId, onReroll }: Endin
           </Textbox>
 
           <div className={styles.actions}>
+            <Link className={canWishlist ? 'btn' : 'btn main'} to={`/v/${n}`}>
+              Open page
+            </Link>
             {canWishlist && (
               <button
                 type="button"
@@ -176,15 +201,22 @@ export function EndingScreen({ vn, byVn, via = 'route', runId, onReroll }: Endin
             )}
             {onReroll && (
               <button type="button" className="btn" onClick={onReroll}>
-                Load last choice
+                Show me another
               </button>
             )}
             <Link className="btn" to={`/discover/free?from=${vn.id}`}>
               Wander from here
             </Link>
-            <Link className="btn small" to={`/v/${n}`}>
-              Open page
-            </Link>
+            {onStepBack && (
+              <button type="button" className="btn" onClick={onStepBack}>
+                {via === 'free' ? "Back to the trail" : "Load last choice"}
+              </button>
+            )}
+            {onRestart && (
+              <button type="button" className="btn" onClick={onRestart}>
+                New Game
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -645,9 +645,13 @@ export function FreeTime() {
 
   if (lockedVn) {
     return (
-      <div className={`wrap ${styles.page}`}>
-        <EndingScreen vn={lockedVn} byVn={list.byVn} via="free" />
-      </div>
+      <EndingScreen
+        vn={lockedVn}
+        byVn={list.byVn}
+        via="free"
+        scene={{ time: 'night', weather: 'fireflies', town: 'town', lights: 0.5 }}
+        onStepBack={() => setLockedVn(null)}
+      />
     );
   }
 
