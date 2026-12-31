@@ -334,3 +334,14 @@ textarea.field {
   overflow: hidden;
   color: var(--paper);
 }
+
+/* Thumbs need more room than a mouse pointer. */
+@media (pointer: coarse) {
+  .btn.small,
+  .tg,
+  button.chip {
+    min-height: 40px;
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+}
