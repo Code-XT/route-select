@@ -251,6 +251,36 @@ describe('VN page', () => {
     expect(shown.querySelector('img')?.getAttribute('src')).toContain('sf/2.jpg');
   });
 
+  it('fetches the screenshots either side once one has loaded, but never hidden ones', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        set src(url: string) {
+          asked.push(url);
+        }
+      },
+    );
+    const shot = (n: number, sexual = 0) => ({
+      id: `sf${n}`,
+      url: `https://t.vndb.org/sf/${n}.jpg`,
+      thumbnail: `https://t.vndb.org/st/${n}.jpg`,
+      dims: [800, 600] as [number, number],
+      sexual,
+      violence: 0,
+      votecount: 5,
+    });
+    mockGetVn.mockResolvedValue(fixture({ screenshots: [shot(1), shot(2), shot(3, 2)] }));
+    renderVn();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open screenshot 1 of 3' }));
+    const full = within(screen.getByRole('dialog')).getByRole('img');
+    expect(full.style.background).toContain('/st/1.jpg');
+    expect(asked).toEqual([]);
+    fireEvent.load(full);
+    expect(asked).toEqual(['https://t.vndb.org/sf/2.jpg']);
+    vi.unstubAllGlobals();
+  });
+
   it('opens screenshots in an accessible lightbox with keyboard navigation and close button', async () => {
     renderVn();
     await screen.findByRole('heading', { level: 1 });

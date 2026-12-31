@@ -102,6 +102,17 @@ export function Gallery({ screenshots }: { screenshots: VndbImage[] }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open, screenshots.length]);
 
+  /** Once this one is in, fetch the next and previous, so stepping feels instant. */
+  const loadNeighbours = () => {
+    if (open == null) return;
+    for (const by of [1, -1]) {
+      const near = screenshots[(open + by + screenshots.length) % screenshots.length];
+      if (near.id !== screenshots[open].id && imagePolicy(near, settings) !== 'hide') {
+        new Image().src = near.url;
+      }
+    }
+  };
+
   if (screenshots.length === 0) return null;
 
   const current = open != null ? screenshots[open] : null;
@@ -151,12 +162,23 @@ export function Gallery({ screenshots }: { screenshots: VndbImage[] }) {
         )}
         {current && policy !== 'hide' && (
           <div className={styles.lightboxStage}>
-            <img
+            <SafeImage
+              key={current.id}
               className={`${styles.lightboxImg} ${
                 policy === 'blur' && !lightboxRevealed ? styles.blurred : ''
               }`}
               src={current.url}
               alt={title ?? 'Screenshot'}
+              loading="eager"
+              width={current.dims?.[0]}
+              height={current.dims?.[1]}
+              // The grid's small copy stands in until the full one arrives.
+              style={
+                current.thumbnail
+                  ? { background: `center / contain no-repeat url(${JSON.stringify(current.thumbnail)})` }
+                  : undefined
+              }
+              onLoad={loadNeighbours}
               data-blurred={policy === 'blur' && !lightboxRevealed ? 'true' : undefined}
             />
             {policy === 'blur' && !lightboxRevealed && (

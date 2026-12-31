@@ -334,6 +334,8 @@
 
 .lightboxStage {
   position: relative;
+  /* Room for the message if an image never arrives. */
+  min-height: 120px;
   overflow: hidden;
   border-radius: 8px;
   background: #0f0c20;
@@ -341,6 +343,7 @@
 
 .lightboxImg {
   width: 100%;
+  height: auto;
   max-height: 64vh;
   object-fit: contain;
   display: block;
