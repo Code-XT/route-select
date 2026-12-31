@@ -177,7 +177,8 @@ export function vnShelf(kind: ShelfKind): Promise<QueryResponse<Vn>> {
   return query<Vn>('vn', {
     filters: ['and', ['released', '>=', isoDate(from)], ['released', '<=', isoDate(now)]],
     fields,
-    sort: 'released',
+    // Most-voted first: sorting by date buries what people are actually reading.
+    sort: 'votecount',
     reverse: true,
     results: 24,
   });

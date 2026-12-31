@@ -54,11 +54,11 @@ describe('queries', () => {
     });
   });
 
-  it('vnShelf new uses a 30 day release window sorted newest first', async () => {
+  it('vnShelf new uses a 30 day release window, most-voted first', async () => {
     await vnShelf('new');
     const [, init] = mockFetch.mock.calls[0];
     const body = init?.body as { filters: unknown[]; sort: string; reverse: boolean };
-    expect(body.sort).toBe('released');
+    expect(body.sort).toBe('votecount');
     expect(body.reverse).toBe(true);
     expect(body.filters[0]).toBe('and');
     expect(body.filters[1]).toEqual(['released', '>=', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)]);
