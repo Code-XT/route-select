@@ -115,7 +115,7 @@ export function Vn() {
           <Tags vn={vn} />
           <CharacterSelect vnId={vn.id} />
           <Gallery screenshots={screenshots} />
-          <RouteMap relations={relations} />
+          <RouteMap key={`m-${vn.id}`} vnId={vn.id} relations={relations} />
           <Releases key={`r-${vn.id}`} vnId={vn.id} />
           <StaffList vn={vn} />
           <Quotes key={`q-${vn.id}`} vnId={vn.id} />

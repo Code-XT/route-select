@@ -268,6 +268,7 @@ export const qk = {
   shelf: (kind: ShelfKind) => ['shelf', kind] as const,
   vnCharacters: (vnId: string) => ['vn', vnId, 'characters'] as const,
   vnReleases: (vnId: string) => ['vn', vnId, 'releases', 'all'] as const,
+  vnFamily: (vnId: string) => ['vn', vnId, 'family'] as const,
   vnQuotes: (vnId: string) => ['vn', vnId, 'quotes'] as const,
   characterQuotes: (cId: string) => ['character', cId, 'quotes'] as const,
   characterVoiceActors: (cId: string) => ['character', cId, 'va'] as const,
