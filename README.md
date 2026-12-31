@@ -5,9 +5,10 @@ A web app for browsing [VNDB](https://vndb.org/) and managing your visual novel 
 ## Features
 
 - **Full VNDB read coverage**: Home shelves (new releases, hidden gems, top rated, random quote), unified search with VN filters, and dedicated pages for VNs (`/v/:id`), characters (`/c/:id`), staff (`/s/:id`), producers (`/p/:id`), tags (`/g/:id`), traits (`/i/:id`), and releases (`/r/:id`).
+- **A title screen that follows your clock and season**: One drawn scene (`src/scene/`) is shared by Home, New Game, endings and dead ends.
 - **Personal list management** (`/list`): View and edit labels (built-in and custom), votes (1–10), notes, and started/finished dates using your VNDB API token. Edits use draft + diff-only `PATCH` requests so untouched fields are never wiped, and removal requires a two-step confirmation.
 - **Discovery games** (`/discover`):
-  - **New Game** (`/discover/route`): A five-choice guided route hosted by Yuzu that translates your answers into VNDB filters and awards a named ending.
+  - **New Game** (`/discover/route`): A five-choice guided route hosted by Yuzu that translates your answers into VNDB filters and awards a named ending. Every answer also repaints the scene: mood sets the weather, length the time of day, era the skyline and fame the lit windows. Auto, Skip, Log and Back work as in a VN.
   - **Free Time** (`/discover/free`): Wander from a random quote or any entity across related characters, staff, developers, tags, and traits with an interactive SVG route flowchart.
   - **Random VN**: Roll the database with optional filters (screenshots, minimum votes, released).
   - **Endings gallery**: Tracks unlocked endings locally in `localStorage`.
@@ -43,7 +44,7 @@ The Vite dev server proxies `/api/kana/*` to `https://api.vndb.org/kana/*` (see 
 1. Sign in at [vndb.org](https://vndb.org/) and open [vndb.org/u/tokens](https://vndb.org/u/tokens).
 2. Create a token with **`listread`** (to view your list) and optionally **`listwrite`** (to edit entries).
 3. Open **Config** (`/config`) in Route Select, paste your token, and click **Connect**.
-   - With **Remember on this device** enabled, the token is stored in `localStorage`; otherwise it is stored in `sessionStorage`.
+   - With **Remember on this device** enabled, the token is stored in `localStorage`; otherwise it is stored in `sessionStorage` and your list is kept out of the on-disk cache. Disconnecting removes both.
    - The token is sent only in the `Authorization: Token <token>` header to `/api/kana/*` — never to any third-party service.
 
 Custom labels cannot be created through the VNDB Kana API; use the **+ new label** link on `/list` to manage them on VNDB.
@@ -58,4 +59,4 @@ You can adjust these anytime in **Config** (`/config`):
   - **Hide** (locked veil, no image request made) otherwise
   - Hero/title backgrounds only ever use images with policy **Show**.
 - **Spoilers**: Default level is `0` (hide major spoilers, blur minor spoilers in tag/trait chips). Levels `1` (minor) and `2` (major) reveal more.
-- **Reading & motion**: Text speed (`slow`, `normal`, `fast`, `instant`) and a **Reduce motion** toggle. Both the Config toggle and the OS `prefers-reduced-motion: reduce` setting disable petals, typewriter animation, cover tilt, and transitions.
+- **Reading & motion**: Text speed (`slow`, `normal`, `fast`, `instant`) and a **Reduce motion** toggle. Both the Config toggle and the OS `prefers-reduced-motion: reduce` setting disable weather, the passing train, typewriter animation, cover tilt, and transitions.
