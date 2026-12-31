@@ -1,4 +1,5 @@
 .page {
+  position: relative;
   padding-bottom: 20px;
 }
 
@@ -203,9 +204,16 @@
   transition: color 0.2s, transform 0.2s;
 }
 
-.vnmenu a:hover {
+.vnmenu a[aria-current] {
   color: var(--gold);
-  transform: translateX(-6px);
+}
+
+/* Touch screens keep :hover on the last thing tapped, which would light two names. */
+@media (hover: hover) {
+  .vnmenu a:hover {
+    color: var(--gold);
+    transform: translateX(-6px);
+  }
 }
 
 .menuSmall {
@@ -362,7 +370,7 @@
 
 .fnode small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   color: var(--peach);
   margin-bottom: 2px;
@@ -408,21 +416,28 @@
   .hero {
     min-height: 0;
   }
+  .page section[id] {
+    scroll-margin-top: 68px;
+  }
   .vnmenu {
-    /* Stays positioned: the backdrop would otherwise paint over it. */
-    position: relative;
+    position: sticky;
     right: auto;
-    top: auto;
+    top: 0;
+    z-index: 20;
     flex-direction: row;
-    gap: 18px;
+    gap: 20px;
     overflow-x: auto;
-    padding: 0 16px 18px;
+    padding: 0 16px;
+    margin-bottom: 22px;
+    background: #15112a;
+    border-bottom: 1px solid var(--border-soft);
+    scrollbar-width: none;
     text-align: left;
     white-space: nowrap;
   }
   .vnmenu a {
-    font-size: 18px;
-    padding: 10px 0;
+    font-size: 17px;
+    padding: 11px 0;
   }
   .vnmenu a:hover {
     transform: none;
